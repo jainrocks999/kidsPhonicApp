@@ -7,6 +7,7 @@ import { recordError } from './analytics';
 import { interstitialAllowed, noteAdShown, reportNav } from './activity';
 import { stopVoice } from './audio';
 import { usePurchases } from '@/store/purchases';
+import { loadAdsModule } from './adsModule';
 
 type AdsModule = typeof Ads;
 
@@ -15,15 +16,7 @@ const childDirectedOnly = monetization.admob.childDirectedOnly === true;
 const supported =
   Platform.OS !== 'web' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
-let ads: AdsModule | null = null;
-if (supported) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    ads = require('react-native-google-mobile-ads') as AdsModule;
-  } catch {
-    ads = null;
-  }
-}
+const ads: AdsModule | null = supported ? loadAdsModule() : null;
 
 /** Fail closed: this is a kids app, so ads only run when child-directed mode is enforced. */
 export const adsAvailable = !!ads && childDirectedOnly;

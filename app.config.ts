@@ -1,5 +1,5 @@
 import type { ConfigContext } from 'expo/config';
-import monetization from './monetization.config.json';
+import monetization from './monetization.config.json' with { type: 'json' };
 
 const ADS_PLUGIN = 'react-native-google-mobile-ads';
 
