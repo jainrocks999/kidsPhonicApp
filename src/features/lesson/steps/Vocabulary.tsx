@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { IconButton } from '@/components/IconButton';
 import { Pressy } from '@/components/Pressy';
@@ -12,8 +12,12 @@ import { useT } from '@/i18n';
 import { colors, fonts, levelColors, radius, shadow, space } from '@/theme';
 import { Bouncy, SoundWaves, StepGuide } from '../fx';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 export function Vocabulary({ lessonRef, onReady }: StepProps) {
+  const layout = useLayout();
+  const { w, h, f } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level } = lessonRef;
   const [index, setIndex] = useState(0);
@@ -41,17 +45,18 @@ export function Vocabulary({ lessonRef, onReady }: StepProps) {
   };
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="👆" text={t('step_guide_vocabulary')} />
       <View style={styles.row}>
         <IconButton icon="prev" color={accent} onPress={() => go(-1)} accessibilityLabel={t('vocabulary_previous_cd')} />
         <Pressy onPress={() => say()} silent style={[styles.card, { borderBottomColor: accent }]} accessibilityLabel={t('vocabulary_listen_cd')}>
-          <SoundWaves active={speaking} size={200} color={accent} />
+          <SoundWaves active={speaking} size={w(200)} color={accent} />
           <Bouncy active={speaking} popKey={index}>
-            <WordPicture word={word} size={170} />
+            <WordPicture word={word} size={w(170)} />
           </Bouncy>
           <Bouncy active={speaking} strength={0.5}>
-            <WordLabel word={word.word} split={word.split} patternIndex={word.patternIndex} accent={accent} size={46} />
+            <WordLabel word={word.word} split={word.split} patternIndex={word.patternIndex} accent={accent} size={f(46)} />
           </Bouncy>
         </Pressy>
         <IconButton icon="next" color={accent} onPress={() => go(1)} accessibilityLabel={t('vocabulary_next_cd')} />
@@ -61,15 +66,15 @@ export function Vocabulary({ lessonRef, onReady }: StepProps) {
           <Pressy
             key={i}
             onPress={() => go(i - index)}
-            style={[styles.dot, i === index && { width: 34 }, { backgroundColor: i === index ? accent : seen.has(i) ? colors.green : '#fff' }]}
+            style={[styles.dot, i === index && { width: w(34) }, { backgroundColor: i === index ? accent : seen.has(i) ? colors.green : '#fff' }]}
           />
         ))}
       </View>
-      <View style={{ alignItems: 'center', gap: 6 }}>
+      <View style={{ alignItems: 'center', gap: h(6) }}>
         <VoiceRecorder word={word.word} onSuccess={() => go(1)} />
         <AppText style={styles.say}>{t('sound_intro_can_you_say', word.word)}</AppText>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -99,24 +104,25 @@ export function WordLabel({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.md, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.md), justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: w(space.sm) },
   card: {
     flex: 1,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
     alignItems: 'center',
-    paddingVertical: space.lg,
-    paddingHorizontal: space.sm,
-    gap: space.md,
+    paddingVertical: h(space.lg),
+    paddingHorizontal: w(space.sm),
+    gap: w(space.md),
     overflow: 'hidden',
     ...shadow,
   },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
-  say: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.primaryDark, textAlign: 'center' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: w(space.sm) },
+  dot: { width: w(16), height: w(16), borderRadius: w(8), borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
+  say: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.primaryDark, textAlign: 'center' },
 });

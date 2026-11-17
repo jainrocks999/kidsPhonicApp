@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { WordPicture } from '@/components/WordPicture';
 import { lessonAudio } from '@/assets';
@@ -10,8 +10,12 @@ import { useT } from '@/i18n';
 import { colors, levelColors, radius, shadow, space } from '@/theme';
 import { Bouncy, KaraokeLine, StepGuide, spanAt } from '../fx';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 export function Chant({ lessonRef, onReady }: StepProps) {
+  const layout = useLayout();
+  const { w, f } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level, assetKey } = lessonRef;
   const lines = lesson.chantOrder.map((i) => ({ text: lesson.chantTexts[i], word: lesson.words[i] }));
@@ -63,7 +67,8 @@ export function Chant({ lessonRef, onReady }: StepProps) {
   }, [lesson.id]);
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="🎵" text={t('step_guide_chant')} />
       <View style={styles.grid}>
         {lines.map((l, i) => {
@@ -82,33 +87,34 @@ export function Chant({ lessonRef, onReady }: StepProps) {
                 playing && active >= 0 && !now && { opacity: 0.5 },
               ]}>
               <Bouncy active={false} beatKey={now && said === parts.length - 1 ? heard?.start ?? i : -1} strength={1.2}>
-                <WordPicture word={l.word} size={80} />
+                <WordPicture word={l.word} size={w(80)} />
               </Bouncy>
-              <KaraokeLine chunks={parts} active={said} accent={accent} size={22} isKey={(c) => c === parts[parts.length - 1]} />
+              <KaraokeLine chunks={parts} active={said} accent={accent} size={f(22)} isKey={(c) => c === parts[parts.length - 1]} />
             </Bouncy>
           );
         })}
       </View>
       <Button label={`🔁 ${t('chant_listen_cd')}`} variant="outline" color={accent} onPress={start} disabled={playing} />
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.md, justifyContent: 'space-between' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' },
+const makeStyles = ({ h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.md), justifyContent: 'space-between' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: w(space.md), justifyContent: 'center' },
   card: {
     width: '46%',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
     alignItems: 'center',
-    paddingVertical: space.md,
-    paddingHorizontal: space.sm,
-    gap: space.sm,
+    paddingVertical: h(space.md),
+    paddingHorizontal: w(space.sm),
+    gap: w(space.sm),
     ...shadow,
   },
 });

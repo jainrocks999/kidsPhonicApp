@@ -23,6 +23,7 @@ import { shuffle } from '@/hooks/shuffle';
 import { useT } from '@/i18n';
 import { colors, fonts, levelColors, space } from '@/theme';
 import type { GameProps } from './types';
+import { useLayout } from '@/hooks/useLayout';
 
 const BUBBLE_COLORS = [colors.blue, colors.pink, colors.green, colors.purple, colors.primary];
 const GOLD = '#FFC233';
@@ -61,6 +62,8 @@ type Bubble = {
 };
 
 export function BubblePop({ level, patterns, onFinish }: GameProps) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const t = useT();
   const { width, height } = useWindowDimensions();
   // One round per letter of the unit (up to 4), each a different letter.
@@ -143,7 +146,7 @@ export function BubblePop({ level, patterns, onFinish }: GameProps) {
     const live = field.filter((b) => !b.popped);
     const others = patterns.filter((p) => p !== target);
     const isTarget = !others.length || live.filter((b) => b.target).length < 2 || Math.random() < 0.4;
-    const size = 80 + Math.round(Math.random() * 18); // mixed sizes feel playful
+    const size = layout.w(80 + Math.round(Math.random() * 18)); // mixed sizes feel playful
     // the emptiest lane, so bubbles don't stack on each other
     const used = Array.from({ length: LANES }, (_, l) => live.filter((b) => Math.round((b.x + b.size / 2) / (width / LANES) - 0.5) === l).length);
     const free = used.map((n, l) => ({ n, l, r: Math.random() })).sort((a, b) => a.n - b.n || a.r - b.r)[0].l;
@@ -152,7 +155,7 @@ export function BubblePop({ level, patterns, onFinish }: GameProps) {
       label: isTarget ? target : others[Math.floor(Math.random() * others.length)],
       target: isTarget,
       golden: isTarget && Math.random() < 0.12,
-      x: (free + 0.5) * (width / LANES) - size / 2 + (Math.random() * 16 - 8),
+      x: (free + 0.5) * (width / LANES) - size / 2 + layout.w(Math.random() * 16 - 8),
       delay,
       duration: (6500 + Math.random() * 2500) * (1 - SPEED_UP * round),
       size,
@@ -303,7 +306,7 @@ export function BubblePop({ level, patterns, onFinish }: GameProps) {
               style={[
                 styles.roundDot,
                 i < round && { backgroundColor: colors.green, borderColor: colors.green },
-                i === round && { borderColor: levelColors[level.number - 1], width: 22 },
+                i === round && { borderColor: levelColors[level.number - 1], width: layout.w(22) },
               ]}
             />
           ))}
@@ -391,6 +394,7 @@ function FloatingBubble({
   onPop: () => void;
   onExit: () => void;
 }) {
+  const styles = makeStyles(useLayout());
   const { size } = bubble;
   const y = useSharedValue(fieldH); // starts just below the visible field
   const wobble = useSharedValue(0);
@@ -472,6 +476,7 @@ function FloatingBubble({
 
 /** Little stars fly outwards when a bubble pops. */
 function Burst({ size }: { size: number }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={[styles.burst, { width: size, height: size }]} pointerEvents="none">
       {BURST_PARTICLES.map((emoji, i) => (
@@ -482,6 +487,7 @@ function Burst({ size }: { size: number }) {
 }
 
 function Particle({ emoji, angle, reach }: { emoji: string; angle: number; reach: number }) {
+  const styles = makeStyles(useLayout());
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withTiming(1, { duration: 500, easing: Easing.out(Easing.quad) }));
@@ -552,65 +558,65 @@ function ConfettiPiece({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   root: { flex: 1 },
-  hud: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.md },
+  hud: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: w(space.md) },
   barRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    marginHorizontal: space.lg,
-    marginTop: space.xs,
+    gap: w(space.sm),
+    marginHorizontal: w(space.lg),
+    marginTop: h(space.xs),
   },
-  barTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.1)', overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 7 },
+  barTrack: { flex: 1, height: w(14), borderRadius: w(7), backgroundColor: 'rgba(0,0,0,0.1)', overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: w(7) },
   streak: {
     position: 'absolute',
-    top: space.sm,
-    right: space.md,
-    paddingHorizontal: space.md,
-    paddingVertical: 4,
-    borderRadius: 20,
+    top: w(space.sm),
+    right: w(space.md),
+    paddingHorizontal: w(space.md),
+    paddingVertical: h(4),
+    borderRadius: w(20),
     backgroundColor: colors.orange,
     zIndex: 5,
   },
-  roundRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, marginTop: space.xs },
-  roundDots: { flexDirection: 'row', gap: 5 },
-  roundDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
+  roundRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: w(space.sm), marginTop: h(space.xs) },
+  roundDots: { flexDirection: 'row', gap: w(5) },
+  roundDot: { width: w(12), height: w(12), borderRadius: w(6), borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
   field: { flex: 1, overflow: 'hidden' },
   intro: {
     alignSelf: 'center',
-    marginTop: space.lg,
+    marginTop: h(space.lg),
     alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.xl,
-    paddingVertical: space.md,
-    borderRadius: 28,
+    gap: w(space.xs),
+    paddingHorizontal: w(space.xl),
+    paddingVertical: h(space.md),
+    borderRadius: w(28),
     backgroundColor: 'rgba(255,255,255,0.95)',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
   },
-  introFriend: { fontSize: 52, lineHeight: 62 },
+  introFriend: { fontSize: f(52), lineHeight: f(62) },
   introBubble: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: w(120),
+    height: w(120),
+    borderRadius: w(60),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
     borderColor: 'rgba(255,255,255,0.7)',
     overflow: 'hidden',
   },
-  introLetter: { fontFamily: fonts.bold, fontSize: 58, lineHeight: 70, color: '#fff' },
-  goldStar: { position: 'absolute', top: 4, right: 10, fontSize: 18, lineHeight: 22 },
+  introLetter: { fontFamily: fonts.bold, fontSize: f(58), lineHeight: f(70), color: '#fff' },
+  goldStar: { position: 'absolute', top: w(4), right: w(10), fontSize: f(18), lineHeight: f(22) },
   sea: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center', opacity: 0.5 },
   toast: {
     position: 'absolute',
-    top: space.sm,
-    left: space.lg,
-    right: space.lg,
-    padding: space.md,
-    borderRadius: 20,
+    top: w(space.sm),
+    left: w(space.lg),
+    right: w(space.lg),
+    padding: w(space.md),
+    borderRadius: w(20),
     backgroundColor: colors.yellow,
     zIndex: 6,
   },
@@ -625,21 +631,21 @@ const styles = StyleSheet.create({
   // glossy "soap bubble" highlights
   shine: {
     position: 'absolute',
-    top: 8,
-    left: 12,
-    width: 22,
-    height: 12,
-    borderRadius: 8,
+    top: w(8),
+    left: w(12),
+    width: w(22),
+    height: w(12),
+    borderRadius: w(8),
     backgroundColor: 'rgba(255,255,255,0.55)',
     transform: [{ rotate: '-30deg' }],
   },
   shineSmall: {
     position: 'absolute',
-    top: 24,
-    left: 8,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    top: w(24),
+    left: w(8),
+    width: w(7),
+    height: w(7),
+    borderRadius: w(4),
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
   burst: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center' },

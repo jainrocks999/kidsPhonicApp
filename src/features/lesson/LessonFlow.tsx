@@ -32,6 +32,7 @@ import { MatchingStep } from './steps/MatchingStep';
 import { Tracing } from './steps/Tracing';
 import { Blend } from './steps/Blend';
 import { LetterStory } from './steps/LetterStory';
+import { useLayout } from '@/hooks/useLayout';
 
 const STEPS: Record<StepId, { component: (p: StepProps) => React.JSX.Element; title: StringKey; prompt: PromptId }> = {
   sound: { component: SoundIntro, title: 'sound_intro_title', prompt: 'step_sound' },
@@ -45,6 +46,9 @@ const STEPS: Record<StepId, { component: (p: StepProps) => React.JSX.Element; ti
 };
 
 export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
+  const layout = useLayout();
+  const { w, f } = layout;
+  const styles = makeStyles(layout);
   const acting = useRef(false);
   const finished = useRef(false);
   const t = useT();
@@ -183,7 +187,7 @@ export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
       ) : (
         <Pressy silent onPress={() => (stopVoice(), setIntroDoneFor(stepIndex))} style={styles.intro}>
           <Animated.View key={stepIndex} entering={ZoomIn.springify().damping(18)} style={styles.introCard}>
-            <RainbowText text={lesson.displayLetter} size={110} palette={levelInk[level.number - 1]} />
+            <RainbowText text={lesson.displayLetter} size={f(110)} palette={levelInk[level.number - 1]} />
             <AppText style={styles.introTitle}>{t(step.title)}</AppText>
             <View style={styles.skip}>
               <AppText style={styles.skipText}>👆 {t('common_skip')}</AppText>
@@ -213,7 +217,7 @@ export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
                 style={[
                   styles.dot,
                   i === stepIndex
-                    ? { width: 26, backgroundColor: levelColors[level.number - 1], borderColor: levelColors[level.number - 1] }
+                    ? { width: w(26), backgroundColor: levelColors[level.number - 1], borderColor: levelColors[level.number - 1] }
                     : i < stepIndex && { backgroundColor: colors.green, borderColor: colors.green },
                   locked && styles.dotLocked,
                 ]}
@@ -228,7 +232,7 @@ export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
             accessibilityState={{ disabled: scoredPending }}
             style={[styles.next, scoredPending && styles.nextLocked]}>
             <AppText style={styles.nextText}>{scoredPending ? t('common_finish') : t('common_next')}</AppText>
-            <Icon name={scoredPending ? 'lock' : 'next'} size={22} />
+            <Icon name={scoredPending ? 'lock' : 'next'} size={w(22)} />
           </Pressy>
         </Bouncy>
       </View>
@@ -252,47 +256,47 @@ export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
   );
 }
 
-const styles = StyleSheet.create({
-  intro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  intro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: w(space.lg) },
   introCard: {
     alignSelf: 'stretch',
     alignItems: 'center',
-    gap: space.md,
+    gap: w(space.md),
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
     borderBottomColor: colors.border,
-    paddingVertical: space.lg,
+    paddingVertical: h(space.lg),
     ...shadow,
   },
-  introTitle: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 38, color: colors.primaryDark },
-  skip: { backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 6 },
-  skipText: { fontFamily: fonts.bold, fontSize: 16, color: colors.textMuted },
+  introTitle: { fontFamily: fonts.bold, fontSize: f(30), lineHeight: f(38), color: colors.primaryDark },
+  skip: { backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: w(16), paddingVertical: h(6) },
+  skipText: { fontFamily: fonts.bold, fontSize: f(16), color: colors.textMuted },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    marginHorizontal: space.md,
-    marginTop: space.sm,
-    marginBottom: space.xs,
-    padding: 8,
+    gap: w(space.sm),
+    marginHorizontal: w(space.md),
+    marginTop: h(space.sm),
+    marginBottom: h(space.xs),
+    padding: w(8),
     backgroundColor: 'rgba(255,255,255,0.95)',
-    borderRadius: 28,
+    borderRadius: w(28),
     ...shadow,
   },
-  dots: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
+  dots: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: w(6), flexWrap: 'wrap' },
+  dot: { width: w(12), height: w(12), borderRadius: w(6), borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
   dotLocked: { backgroundColor: colors.locked, borderColor: colors.locked, opacity: 0.5 },
   next: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    height: 52,
-    paddingLeft: 18,
-    paddingRight: 12,
-    borderRadius: 18,
+    gap: w(4),
+    height: w(52),
+    paddingLeft: w(18),
+    paddingRight: w(12),
+    borderRadius: w(18),
     backgroundColor: colors.green,
     borderWidth: 3,
     borderColor: '#fff',
@@ -300,5 +304,5 @@ const styles = StyleSheet.create({
     borderBottomColor: '#13A850',
   },
   nextLocked: { backgroundColor: colors.locked, borderBottomColor: '#9EA3BF' },
-  nextText: { color: '#fff', fontFamily: fonts.bold, fontSize: 20, lineHeight: 26 },
+  nextText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(20), lineHeight: f(26) },
 });

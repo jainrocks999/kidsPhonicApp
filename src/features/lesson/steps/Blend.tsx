@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { IconButton } from '@/components/IconButton';
 import { Pressy } from '@/components/Pressy';
@@ -13,11 +13,15 @@ import { colors, fonts, levelColors, radius, shadow, space } from '@/theme';
 import { Bouncy, SoundWaves, StepGuide } from '../fx';
 import type { BlendSegment } from '@/data/types';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 const CARD_ORDER = ['t', 'sr', 'w'] as const;
 
 /** Sound → stretched read → whole word, highlighted in sync with blend_meta timings. */
 export function Blend({ lessonRef, onReady }: StepProps) {
+  const layout = useLayout();
+  const { w } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level, assetKey } = lessonRef;
   const chains = getBlendChains(assetKey);
@@ -77,14 +81,15 @@ export function Blend({ lessonRef, onReady }: StepProps) {
   const go = (d: number) => setIndex((index + d + lesson.words.length) % lesson.words.length);
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="🧩" text={t('step_guide_sound_intro')} />
       <View style={styles.row}>
         <IconButton icon="prev" color={accent} onPress={() => go(-1)} accessibilityLabel={t('vocabulary_previous_cd')} />
         <Pressy onPress={run} silent disabled={playing} style={[styles.picture, { borderBottomColor: accent }]}>
-          <SoundWaves active={playing} size={170} color={accent} />
+          <SoundWaves active={playing} size={w(170)} color={accent} />
           <Bouncy active={playing && activeCard === cards.length - 1} popKey={index}>
-            <WordPicture word={word} size={150} />
+            <WordPicture word={word} size={w(150)} />
           </Bouncy>
         </Pressy>
         <IconButton icon="next" color={accent} onPress={() => go(1)} accessibilityLabel={t('vocabulary_next_cd')} />
@@ -107,47 +112,48 @@ export function Blend({ lessonRef, onReady }: StepProps) {
           <Pressy
             key={i}
             onPress={() => setIndex(i)}
-            style={[styles.dot, i === index && { width: 34 }, { backgroundColor: i === index ? accent : done.has(i) ? colors.green : '#fff' }]}
+            style={[styles.dot, i === index && { width: w(34) }, { backgroundColor: i === index ? accent : done.has(i) ? colors.green : '#fff' }]}
           />
         ))}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.lg, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.lg), justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: w(space.sm) },
   picture: {
     flex: 1,
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
-    paddingVertical: space.md,
+    paddingVertical: h(space.md),
     overflow: 'hidden',
     ...shadow,
   },
-  chain: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', rowGap: space.xs, columnGap: 2 },
+  chain: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', rowGap: h(space.xs), columnGap: w(2) },
   chainItem: { flexDirection: 'row', alignItems: 'center' },
-  arrow: { fontSize: 20, color: colors.textMuted, marginHorizontal: 4 },
-  arrowDense: { fontSize: 14, marginHorizontal: 2 },
-  cardText: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 38 },
-  cardTextDense: { fontSize: 21, lineHeight: 26 },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
+  arrow: { fontSize: f(20), color: colors.textMuted, marginHorizontal: w(4) },
+  arrowDense: { fontSize: f(14), marginHorizontal: w(2) },
+  cardText: { fontFamily: fonts.bold, fontSize: f(30), lineHeight: f(38) },
+  cardTextDense: { fontSize: f(21), lineHeight: f(26) },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: w(space.sm) },
+  dot: { width: w(16), height: w(16), borderRadius: w(8), borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
   card: {
-    minWidth: 84,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm + 4,
+    minWidth: w(84),
+    paddingHorizontal: w(space.md),
+    paddingVertical: h(space.sm + 4),
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: w(radius.md),
     borderWidth: 4,
     borderColor: '#fff',
     alignItems: 'center',
     ...shadow,
   },
-  cardDense: { minWidth: 0, paddingHorizontal: space.sm, paddingVertical: space.xs + 2, borderWidth: 3 },
+  cardDense: { minWidth: 0, paddingHorizontal: w(space.sm), paddingVertical: h(space.xs + 2), borderWidth: 3 },
 });

@@ -18,6 +18,7 @@ import { usePurchases } from '@/store/purchases';
 import { useSettings } from '@/store/settings';
 import { useT, type StringKey } from '@/i18n';
 import { colors, levelColors, levelDark, radius, shadow, space } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 export default function Home() {
   const t = useT();
@@ -38,16 +39,23 @@ export default function Home() {
   const all = levels.map((l) => levelProgress(l, lessons));
   const overall = Math.round((all.reduce((a, b) => a + b, 0) / Math.max(all.length, 1)) * 100);
 
+  const { w, h, f } = useLayout();
   return (
     <Screen
       title={t('home_title')}
       back={false}
       right={<IconButton icon="settings" color={colors.primary} onPress={() => openGated('/settings')} accessibilityLabel={t('nav_settings')} />}>
-      <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        <View style={styles.summary}>
-          <AppText variant="heading" style={styles.summaryStar}>⭐</AppText>
-          <View style={{ flex: 1, gap: 6 }}>
-            <ProgressBar value={overall / 100} color={colors.yellow} height={12} />
+      <ScrollView
+        contentContainerStyle={{ padding: w(space.lg), gap: h(space.lg), paddingBottom: h(space.xl * 2) }}
+        showsVerticalScrollIndicator={false}>
+        <View
+          style={[
+            styles.summary,
+            { gap: w(space.sm), paddingVertical: h(space.sm), paddingHorizontal: w(space.md) },
+          ]}>
+          <AppText variant="heading" style={{ fontSize: f(22) }}>⭐</AppText>
+          <View style={{ flex: 1, gap: h(6) }}>
+            <ProgressBar value={overall / 100} color={colors.yellow} height={h(12)} />
           </View>
           <AppText variant="heading" style={{ color: colors.primaryDark }}>{overall}%</AppText>
         </View>
@@ -70,13 +78,26 @@ export default function Home() {
             <Pressy
               key={level.id}
               onPress={() => (open ? router.push(`/level/${level.id}`) : openLockedPaywall())}
-              style={[styles.card, { backgroundColor: accent, borderBottomColor: dark }]}>
-              <View style={[styles.bubble, { top: -24, left: -20, width: 90, height: 90 }]} />
-              <View style={[styles.bubble, { bottom: -30, right: 70, width: 70, height: 70 }]} />
+              style={[
+                styles.card,
+                {
+                  backgroundColor: accent,
+                  borderBottomColor: dark,
+                  gap: w(space.md),
+                  padding: w(space.md),
+                  borderRadius: w(radius.lg),
+                },
+              ]}>
+              <View style={[styles.bubble, { top: w(-24), left: w(-20), width: w(90), height: w(90) }]} />
+              <View style={[styles.bubble, { bottom: w(-30), right: w(70), width: w(70), height: w(70) }]} />
 
-              <View style={styles.info}>
-                <View style={styles.topRow}>
-                  <View style={[styles.numCircle, { borderColor: dark }]}>
+              <View style={[styles.info, { gap: h(8) }]}>
+                <View style={[styles.topRow, { gap: w(8) }]}>
+                  <View
+                    style={[
+                      styles.numCircle,
+                      { borderColor: dark, width: w(34), height: w(34), borderRadius: w(17) },
+                    ]}>
                     <AppText variant="heading" style={{ color: accent }}>{level.number}</AppText>
                   </View>
                   <AppText variant="caption" style={styles.age}>{level.ageRange}</AppText>
@@ -86,18 +107,32 @@ export default function Home() {
                   {t(`home_level_${level.number}_title` as StringKey)}
                 </AppText>
 
-                <View style={styles.badge}>
+                <View style={[styles.badge, { paddingHorizontal: w(12), paddingVertical: h(3) }]}>
                   <AppText variant="caption" style={{ color: dark }}>{open ? badge : `🔒 ${badge}`}</AppText>
                 </View>
 
-                <ProgressBar value={progress} color={colors.yellow} height={10} />
+                <ProgressBar value={progress} color={colors.yellow} height={h(10)} />
               </View>
 
-              <View style={[styles.imageWrap, { transform: [{ rotate: tilt }], borderColor: dark }]}>
+              <View
+                style={[
+                  styles.imageWrap,
+                  {
+                    transform: [{ rotate: tilt }],
+                    borderColor: dark,
+                    width: w(104),
+                    height: w(104),
+                    borderRadius: w(radius.md),
+                  },
+                ]}>
                 {open ? (
-                  <Image source={levelImage(level.number)} style={styles.image} contentFit="contain" />
+                  <Image
+                    source={levelImage(level.number)}
+                    style={{ width: w(90), height: w(90) }}
+                    contentFit="contain"
+                  />
                 ) : (
-                  <AppText style={styles.lockGlyph}>🔒</AppText>
+                  <AppText style={{ fontSize: f(52), lineHeight: f(64) }}>🔒</AppText>
                 )}
               </View>
             </Pressy>
@@ -109,38 +144,27 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: space.lg, gap: space.lg, paddingBottom: space.xl * 2 },
-
+  // Sizes / spacing / fonts are applied inline via useLayout so they scale on tablets.
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: radius.pill,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
     ...shadow,
   },
-  summaryStar: { fontSize: 22 },
 
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    borderRadius: radius.lg,
     borderBottomWidth: 8,   // 3D chunky edge
-    padding: space.md,
     overflow: 'hidden',
     ...shadow,
   },
   bubble: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' },
 
-  info: { flex: 1, gap: 8 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  info: { flex: 1 },
+  topRow: { flexDirection: 'row', alignItems: 'center' },
   numCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
     backgroundColor: '#fff',
     borderBottomWidth: 3,
     alignItems: 'center',
@@ -151,21 +175,14 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
     backgroundColor: '#fff',
-    paddingHorizontal: 12,
-    paddingVertical: 3,
     borderRadius: radius.pill,
   },
 
   imageWrap: {
-    width: 104,
-    height: 104,
-    borderRadius: radius.md,
     backgroundColor: '#fff',
     borderWidth: 3,
     borderBottomWidth: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  image: { width: 90, height: 90 },
-  lockGlyph: { fontSize: 52, lineHeight: 64 },
 });

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { colors, fonts } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 /**
  * Wiggle-bounce while `active` (e.g. while its word is being spoken) and a springy
@@ -73,6 +74,7 @@ export function Bouncy({
 
 /** Expanding rings behind something that is "talking". */
 export function SoundWaves({ active, size, color }: { active: boolean; size: number; color: string }) {
+  const styles = makeStyles(useLayout());
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
       {[0, 1, 2].map((i) => (
@@ -113,6 +115,7 @@ export function KaraokeLine({
   size = 30,
   isKey,
   stagger,
+  onChunkLayout,
 }: {
   chunks: string[];
   /** Index being spoken, -1 = nothing. */
@@ -123,18 +126,26 @@ export function KaraokeLine({
   isKey?: (chunk: string) => boolean;
   /** ms between chunks floating in one after another (omit = all appear at once). */
   stagger?: number;
+  /** Where each chunk sits inside the line (y, height) — lets a parent scroll the spoken word into view. */
+  onChunkLayout?: (index: number, y: number, height: number) => void;
 }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.line}>
       {chunks.map((c, i) => {
         const chunk = <KaraokeChunk text={c} now={i === active} keyWord={!!isKey?.(c)} accent={accent} size={size} />;
+        const onLayout = onChunkLayout
+          ? (e: LayoutChangeEvent) => onChunkLayout(i, e.nativeEvent.layout.y, e.nativeEvent.layout.height)
+          : undefined;
         return stagger ? (
           // separate wrapper: an entering animation and the chunk's own transform would fight on one view
-          <Animated.View key={`${i}-${c}`} entering={FadeInDown.delay(i * stagger).duration(320)}>
+          <Animated.View key={`${i}-${c}`} entering={FadeInDown.delay(i * stagger).duration(320)} onLayout={onLayout}>
             {chunk}
           </Animated.View>
         ) : (
-          <View key={`${i}-${c}`}>{chunk}</View>
+          <View key={`${i}-${c}`} onLayout={onLayout}>
+            {chunk}
+          </View>
         );
       })}
     </View>
@@ -142,6 +153,7 @@ export function KaraokeLine({
 }
 
 function KaraokeChunk({ text, now, keyWord, accent, size }: { text: string; now: boolean; keyWord: boolean; accent: string; size: number }) {
+  const styles = makeStyles(useLayout());
   const s = useSharedValue(1);
   const y = useSharedValue(0);
   useEffect(() => {
@@ -164,14 +176,15 @@ function KaraokeChunk({ text, now, keyWord, accent, size }: { text: string; now:
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  line: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: 6, rowGap: 8 },
-  chunk: { borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2 },
+  line: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: w(6), rowGap: h(8) },
+  chunk: { borderRadius: w(12), paddingHorizontal: w(8), paddingVertical: h(2) },
 });
 
 /** "What to do" pill at the top of every step. */
 export function StepGuide({ emoji, text }: { emoji: string; text: string }) {
+  const guide = makeGuide(useLayout());
   return (
     <View style={guide.pill}>
       <AppText style={guide.emoji}>{emoji}</AppText>
@@ -180,20 +193,20 @@ export function StepGuide({ emoji, text }: { emoji: string; text: string }) {
   );
 }
 
-const guide = StyleSheet.create({
+const makeGuide = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   pill: {
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: w(8),
     backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
+    paddingHorizontal: w(16),
+    paddingVertical: h(6),
     maxWidth: '100%',
   },
-  emoji: { fontSize: 20, lineHeight: 26 },
-  text: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, color: colors.primaryDark, flexShrink: 1 },
+  emoji: { fontSize: f(20), lineHeight: f(26) },
+  text: { fontFamily: fonts.bold, fontSize: f(17), lineHeight: f(22), color: colors.primaryDark, flexShrink: 1 },
 });
 
 /** Index of the span `ms` falls in (with a little lead-in so the UI isn't late), else -1. */

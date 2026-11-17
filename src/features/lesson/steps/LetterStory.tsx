@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { IconButton } from '@/components/IconButton';
 import { Pressy } from '@/components/Pressy';
@@ -11,11 +11,15 @@ import { useT } from '@/i18n';
 import { colors, levelColors, levelInk, radius, shadow, space } from '@/theme';
 import { Bouncy, KaraokeLine, SoundWaves, StepGuide } from '../fx';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 const NEXT_PAGE_DELAY = 900; // pause after narration before the page turns by itself
 
 /** "The Aa Story": a title page, then one page per word — "A is for apple!". Pages turn by themselves. */
 export function LetterStory({ lessonRef, onReady }: StepProps) {
+  const layout = useLayout();
+  const { w, f } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level } = lessonRef;
   const [page, setPage] = useState(-1);
@@ -85,7 +89,8 @@ export function LetterStory({ lessonRef, onReady }: StepProps) {
   const busy = reading >= 0 && reading < chunks.length;
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="📖" text={t('step_guide_story')} />
       <View style={styles.row}>
         <View style={{ opacity: page === -1 ? 0.35 : 1 }}>
@@ -93,15 +98,15 @@ export function LetterStory({ lessonRef, onReady }: StepProps) {
         </View>
         <Animated.View key={page} entering={(dir === 1 ? FadeInRight : FadeInLeft).springify().damping(15)} style={{ flex: 1 }}>
           <Pressy silent onPress={narrate} style={[styles.page, { borderBottomColor: accent }]} accessibilityLabel={t('story_audio_cd')}>
-            <SoundWaves active={word ? reading === 1 : busy} size={200} color={accent} />
+            <SoundWaves active={word ? reading === 1 : busy} size={w(200)} color={accent} />
             <Bouncy active={word ? reading === 1 : busy} popKey={page}>
               {word ? (
-                <WordPicture word={word} size={170} />
+                <WordPicture word={word} size={w(170)} />
               ) : (
-                <RainbowText text={lesson.displayLetter} size={110} palette={levelInk[level.number - 1]} />
+                <RainbowText text={lesson.displayLetter} size={f(110)} palette={levelInk[level.number - 1]} />
               )}
             </Bouncy>
-            <KaraokeLine chunks={chunks} active={reading} accent={accent} size={30} isKey={(c) => !!word && c === chunks[1]} />
+            <KaraokeLine chunks={chunks} active={reading} accent={accent} size={f(30)} isKey={(c) => !!word && c === chunks[1]} />
           </Pressy>
         </Animated.View>
         <View style={{ opacity: page === last ? 0.35 : 1 }}>
@@ -110,29 +115,30 @@ export function LetterStory({ lessonRef, onReady }: StepProps) {
       </View>
       <View style={styles.dots}>
         {[-1, ...lesson.words.map((_, i) => i)].map((p) => (
-          <View key={p} style={[styles.dot, p === page && { width: 34 }, { backgroundColor: p === page ? accent : p < page ? colors.green : '#fff' }]} />
+          <View key={p} style={[styles.dot, p === page && { width: w(34) }, { backgroundColor: p === page ? accent : p < page ? colors.green : '#fff' }]} />
         ))}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.lg, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+const makeStyles = ({ h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.lg), justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: w(space.sm) },
   page: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
     alignItems: 'center',
-    paddingVertical: space.lg,
-    paddingHorizontal: space.sm,
-    gap: space.md,
+    paddingVertical: h(space.lg),
+    paddingHorizontal: w(space.sm),
+    gap: w(space.md),
     overflow: 'hidden',
     ...shadow,
   },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: w(space.sm) },
+  dot: { width: w(16), height: w(16), borderRadius: w(8), borderWidth: 2, borderColor: 'rgba(43,42,76,0.15)' },
 });

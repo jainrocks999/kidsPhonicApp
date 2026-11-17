@@ -8,6 +8,7 @@ import { AppText } from './AppText';
 import { IconButton } from './IconButton';
 import { colors, fonts, shadow, space } from '@/theme';
 import { stopVoice } from '@/services/audio';
+import { useLayout } from '@/hooks/useLayout';
 
 type Pair = readonly [string, string];
 
@@ -341,6 +342,8 @@ export function Screen({
   const bottomInset = useBottomInset();
   // The screen is shorter than the window while the ad banner shows below it.
   const [height, setHeight] = useState<number>();
+  const { w, h, f } = useLayout();
+  const sideStyle = { width: w(52) };
   return (
     <View
       style={[styles.root, { backgroundColor: bg ?? THEMES[theme].sky[0] }]}
@@ -349,8 +352,12 @@ export function Screen({
       {!bg && animated && <AnimatedLayer />}
       <SafeAreaView style={styles.root} edges={EDGES}>
         {(title || back || right) && (
-          <View style={styles.header}>
-            <View style={styles.side}>
+          <View
+            style={[
+              styles.header,
+              { paddingHorizontal: w(space.md), paddingVertical: h(space.sm), gap: w(space.sm) },
+            ]}>
+            <View style={sideStyle}>
               {back && (
                 <IconButton
                   icon="back"
@@ -366,14 +373,22 @@ export function Screen({
             </View>
             <View style={styles.titleWrap}>
               {!!title && (
-                <View style={styles.titleTile}>
-                  <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.title}>
+                <View
+                  style={[
+                    styles.titleTile,
+                    { minHeight: w(48), borderRadius: w(16), paddingHorizontal: w(space.md) },
+                  ]}>
+                  <AppText
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    style={[styles.title, { fontSize: f(22), lineHeight: f(28) }]}>
                     {title}
                   </AppText>
                 </View>
               )}
             </View>
-            <View style={[styles.side, { alignItems: 'flex-end' }]}>{right}</View>
+            <View style={[sideStyle, { alignItems: 'flex-end' }]}>{right}</View>
           </View>
         )}
         <View style={[styles.body, { marginBottom: bottomInset }, style]}>{children}</View>
@@ -384,22 +399,19 @@ export function Screen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.sm },
-  side: { width: 52 },
+  // Sizes / spacing / font are applied inline via useLayout so they scale on tablets.
+  header: { flexDirection: 'row', alignItems: 'center' },
   titleWrap: { flex: 1, alignItems: 'center' },
   titleTile: {
     maxWidth: '100%',
-    minHeight: 48,
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderRadius: 16,
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 6,
     borderBottomColor: colors.border,
-    paddingHorizontal: space.md,
     ...shadow,
   },
-  title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.primaryDark, textAlign: 'center' },
+  title: { fontFamily: fonts.bold, color: colors.primaryDark, textAlign: 'center' },
   body: { flex: 1 },
 });

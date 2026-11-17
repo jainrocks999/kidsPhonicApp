@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { IconButton } from '@/components/IconButton';
@@ -15,8 +15,11 @@ import { colors, fonts, radius, shadow, space } from '@/theme';
 import { Bouncy, SoundWaves, StepGuide } from '../fx';
 import type { Word } from '@/data/types';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 export function Identify({ lessonRef, onDone }: StepProps) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, unit } = lessonRef;
   const rounds = useMemo(() => shuffle(lesson.words.map((w, i) => ({ word: w, audioIndex: i }))), [lesson]);
@@ -74,10 +77,11 @@ export function Identify({ lessonRef, onDone }: StepProps) {
   };
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="🎯" text={`${t('identify_round_progress', round + 1, rounds.length)} · ${t('step_guide_identify')}`} />
       <View style={styles.speaker}>
-        <SoundWaves active={speaking && !right} size={120} color={colors.orange} />
+        <SoundWaves active={speaking && !right} size={layout.w(120)} color={colors.orange} />
         <Bouncy active={speaking && !right} strength={0.4}>
           <IconButton icon="speaker" size={104} color={colors.orange} onPress={sayTarget} accessibilityLabel={t('identify_listen_cd')} />
         </Bouncy>
@@ -94,7 +98,7 @@ export function Identify({ lessonRef, onDone }: StepProps) {
                   wrong === w.word && styles.optionWrong,
                   right === w.word && styles.optionRight,
                 ]}>
-                <WordPicture word={w} size={110} />
+                <WordPicture word={w} size={layout.w(110)} />
                 {right === w.word && (
                   <View style={styles.tick}>
                     <AppText style={styles.tickText}>✓</AppText>
@@ -105,38 +109,39 @@ export function Identify({ lessonRef, onDone }: StepProps) {
           </Animated.View>
         ))}
       </Animated.View>
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.xl, justifyContent: 'center' },
-  speaker: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', width: 150, height: 150 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.md },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.xl), justifyContent: 'center' },
+  speaker: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', width: w(150), height: w(150) },
+  options: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: w(space.md) },
   option: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 9,
     borderBottomColor: colors.border,
-    padding: space.md,
+    padding: w(space.md),
     ...shadow,
   },
   optionWrong: { borderColor: colors.red, borderBottomColor: '#D63A5A', opacity: 0.5 },
   optionRight: { borderColor: colors.green, borderBottomColor: '#13A850', backgroundColor: '#E9FBEF' },
   tick: {
     position: 'absolute',
-    top: -12,
-    right: -12,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    top: w(-12),
+    right: w(-12),
+    width: w(38),
+    height: w(38),
+    borderRadius: w(19),
     backgroundColor: colors.green,
     borderWidth: 3,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tickText: { color: '#fff', fontFamily: fonts.bold, fontSize: 18, lineHeight: 22 },
+  tickText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(22) },
 });

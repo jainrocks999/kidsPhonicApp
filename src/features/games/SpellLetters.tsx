@@ -23,6 +23,7 @@ import { shuffle } from '@/hooks/shuffle';
 import { colors, levelColors, radius, shadow, space } from '@/theme';
 import { useRounds } from './useRounds';
 import type { GameProps } from './types';
+import { useLayout } from '@/hooks/useLayout';
 
 const GAP = 8;
 const MAX_TILE = 64;
@@ -66,6 +67,8 @@ function SpellRound({
   accent: string;
   onSpelled: () => void;
 }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const { width } = useWindowDimensions();
   const target = item.word.toLowerCase();
   const n = target.length;
@@ -76,11 +79,13 @@ function SpellRound({
   const done = used.length === n;
 
   // ---- board geometry: slots on top, tiles below, all the same size, so a tile lands exactly on its slot
-  const W = width - space.lg * 2;
-  const S = Math.min(MAX_TILE, Math.floor((W - (n - 1) * GAP) / n));
-  const x0 = (W - (n * S + (n - 1) * GAP)) / 2;
-  const slotX = (i: number) => x0 + i * (S + GAP);
-  const TILE_Y = S + 48;
+  // (scaled the same as the root padding, so the board stays centred)
+  const gap = layout.w(GAP);
+  const W = width - layout.w(space.lg) * 2;
+  const S = Math.min(layout.w(MAX_TILE), Math.floor((W - (n - 1) * gap) / n));
+  const x0 = (W - (n * S + (n - 1) * gap)) / 2;
+  const slotX = (i: number) => x0 + i * (S + gap);
+  const TILE_Y = S + layout.w(48);
 
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const later = (fn: () => void, ms: number) => {
@@ -141,19 +146,19 @@ function SpellRound({
               style={[
                 styles.dot,
                 i < index && { backgroundColor: colors.green, borderColor: colors.green },
-                i === index && { borderColor: accent, width: 24 },
+                i === index && { borderColor: accent, width: layout.w(24) },
               ]}
             />
           ))}
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: layout.w(40) }} />
       </View>
 
       <Animated.View
         entering={FadeIn.duration(300)}
         style={[styles.picture, done && { borderColor: colors.green }]}
       >
-        <WordPicture word={item} size={140} />
+        <WordPicture word={item} size={layout.w(140)} />
         <IconButton icon="speaker" size={40} onPress={() => play(undefined, item.word)} />
       </Animated.View>
 
@@ -230,6 +235,9 @@ function LetterTile({
   order: number;
   onPress: () => void;
 }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
+  const arc = layout.w(40); // how high a tile rises on its way to the slot
   const tx = useSharedValue(homeX);
   const ty = useSharedValue(homeY);
   const lift = useSharedValue(0); // arc height during the flight
@@ -265,7 +273,7 @@ function LetterTile({
     ty.set(withTiming(0, GLIDE));
     lift.set(
       withSequence(
-        withTiming(-40, { duration: FLIGHT, easing: Easing.out(Easing.quad) }),
+        withTiming(-arc, { duration: FLIGHT, easing: Easing.out(Easing.quad) }),
         withTiming(0, { duration: FLIGHT, easing: Easing.in(Easing.quad) }),
       ),
     );
@@ -335,6 +343,7 @@ function LetterTile({
 
 /** A soft ring that spreads out of a slot the moment a tile lands in it. */
 function Ripple({ color }: { color: string }) {
+  const styles = makeStyles(useLayout());
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withDelay(FLIGHT * 2 - 40, withTiming(1, { duration: 550, easing: Easing.out(Easing.quad) })));
@@ -349,6 +358,10 @@ function Ripple({ color }: { color: string }) {
 
 /** A star that floats up off a letter as it turns green. */
 function Sparkle({ delay }: { delay: number }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
+  const start = layout.w(10);
+  const rise = layout.w(44);
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withDelay(delay, withTiming(1, { duration: 800, easing: Easing.out(Easing.quad) })));
@@ -356,7 +369,7 @@ function Sparkle({ delay }: { delay: number }) {
   }, []);
   const style = useAnimatedStyle(() => ({
     opacity: p.value === 0 ? 0 : 1 - p.value,
-    transform: [{ translateY: -10 - p.value * 44 }, { scale: 0.7 + p.value * 0.5 }],
+    transform: [{ translateY: -start - p.value * rise }, { scale: 0.7 + p.value * 0.5 }],
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.sparkle, style]}>
@@ -365,27 +378,27 @@ function Sparkle({ delay }: { delay: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, padding: space.lg, gap: space.lg, justifyContent: 'center' },
+const makeStyles = ({ w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  root: { flex: 1, padding: w(space.lg), gap: w(space.lg), justifyContent: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
+  dots: { flexDirection: 'row', gap: w(6) },
+  dot: { width: w(14), height: w(14), borderRadius: w(7), borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
   picture: {
     alignSelf: 'center',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: 'transparent',
-    padding: space.md,
-    gap: space.sm,
+    padding: w(space.md),
+    gap: w(space.sm),
     ...shadow,
   },
   board: { alignSelf: 'center' },
   slot: {
     position: 'absolute',
     top: 0,
-    borderRadius: radius.sm,
+    borderRadius: w(radius.sm),
     borderWidth: 3,
     borderBottomWidth: 6,
     borderColor: colors.border,
@@ -393,10 +406,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ghost: { position: 'absolute', borderRadius: radius.sm, backgroundColor: 'rgba(43,42,76,0.07)' },
-  ripple: { ...StyleSheet.absoluteFill, borderRadius: radius.sm, borderWidth: 3 },
+  ghost: { position: 'absolute', borderRadius: w(radius.sm), backgroundColor: 'rgba(43,42,76,0.07)' },
+  ripple: { ...StyleSheet.absoluteFill, borderRadius: w(radius.sm), borderWidth: 3 },
   sparkle: { position: 'absolute', top: 0 },
   tileHost: { position: 'absolute', left: 0, top: 0 },
-  tile: { borderRadius: radius.sm, ...shadow },
+  tile: { borderRadius: w(radius.sm), ...shadow },
   tileHit: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

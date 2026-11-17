@@ -20,6 +20,7 @@ import { shuffle } from '@/hooks/shuffle';
 import { colors, fonts, radius, shadow, space, unitColors, unitDark } from '@/theme';
 import type { Word } from '@/data/types';
 import { StepGuide } from '../fx';
+import { useLayout } from '@/hooks/useLayout';
 
 type Side = 'pic' | 'word';
 type Pt = { x: number; y: number };
@@ -50,6 +51,13 @@ export function MatchPairs({
   onDone: (score: number) => void;
   accent?: string;
 }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
+  // drawing / hit-test geometry, scaled the same as the styles
+  const COL = layout.w(COL_GAP);
+  const ROW = layout.w(ROW_GAP);
+  const DOT_R = layout.w(DOT);
+  const LINE_W = layout.w(LINE);
   const pics = useMemo(() => shuffle(words), [words]);
   const labels = useMemo(() => shuffle(words), [words]);
   const [width, setWidth] = useState(0);
@@ -73,9 +81,9 @@ export function MatchPairs({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allDone]);
 
-  const cellH = words.length > 4 ? 72 : 88;
-  const colW = (width - COL_GAP) / 2;
-  const height = words.length * cellH + (words.length - 1) * ROW_GAP;
+  const cellH = layout.w(words.length > 4 ? 72 : 88);
+  const colW = (width - COL) / 2;
+  const height = words.length * cellH + (words.length - 1) * ROW;
   const wordOf = (h: Hit) => (h.side === 'pic' ? pics : labels)[h.index].word;
   const picIndex = (word: string) => pics.findIndex((p) => p.word === word);
   const colorOf = (word: string) => unitColors[picIndex(word) % unitColors.length];
@@ -83,19 +91,19 @@ export function MatchPairs({
 
   /** The plug on a card's inner edge, where its line starts. */
   const anchor = ({ side, index }: Hit): Pt => ({
-    x: side === 'pic' ? colW : colW + COL_GAP,
-    y: index * (cellH + ROW_GAP) + cellH / 2,
+    x: side === 'pic' ? colW : colW + COL,
+    y: index * (cellH + ROW) + cellH / 2,
   });
 
   /** Which card is under (x, y)? `loose` also accepts the gaps around it — for forgiving drops. */
   const cellAt = ({ x, y }: Pt, loose = false): Hit | null => {
-    const edge = loose ? COL_GAP / 2 : DOT * 2;
-    const side: Side | null = x < colW + edge ? 'pic' : x > colW + COL_GAP - edge ? 'word' : null;
+    const edge = loose ? COL / 2 : DOT_R * 2;
+    const side: Side | null = x < colW + edge ? 'pic' : x > colW + COL - edge ? 'word' : null;
     if (!side) return null;
-    const pitch = cellH + ROW_GAP;
+    const pitch = cellH + ROW;
     const index = Math.min(words.length - 1, Math.max(0, Math.round((y - cellH / 2) / pitch)));
     const off = Math.abs(y - (index * pitch + cellH / 2));
-    return off <= (loose ? pitch / 2 + ROW_GAP : cellH / 2) ? { side, index } : null;
+    return off <= (loose ? pitch / 2 + ROW : cellH / 2) ? { side, index } : null;
   };
 
   const attempt = (a: Hit, b: Hit) => {
@@ -165,15 +173,15 @@ export function MatchPairs({
 
   /** S-curve leaving each plug sideways, so lines never cut through the cards. */
   const curve = (a: Pt, aSide: Side, b: Pt) => {
-    const k = COL_GAP * 0.7;
+    const k = COL * 0.7;
     const dir = aSide === 'pic' ? 1 : -1;
     return `M${a.x} ${a.y} C${a.x + k * dir} ${a.y} ${b.x - k * dir} ${b.y} ${b.x} ${b.y}`;
   };
 
   /** Thick candy line with a white rim so it pops off the background. */
   const rope = (d: string, color: string, key: string) => [
-    <Path key={`${key}-rim`} d={d} stroke="#fff" strokeWidth={LINE + 6} strokeLinecap="round" fill="none" />,
-    <Path key={key} d={d} stroke={color} strokeWidth={LINE} strokeLinecap="round" fill="none" />,
+    <Path key={`${key}-rim`} d={d} stroke="#fff" strokeWidth={LINE_W + 6} strokeLinecap="round" fill="none" />,
+    <Path key={key} d={d} stroke={color} strokeWidth={LINE_W} strokeLinecap="round" fill="none" />,
   ];
 
   const plug = (side: Side, index: number) => {
@@ -189,8 +197,8 @@ export function MatchPairs({
         ? accent
         : '#fff';
     return [
-      <Circle key={`${side}${index}`} cx={p.x} cy={p.y} r={DOT} fill={fill} stroke="#fff" strokeWidth={4} />,
-      fill === '#fff' && <Circle key={`${side}${index}-in`} cx={p.x} cy={p.y} r={DOT - 4} fill={colors.border} />,
+      <Circle key={`${side}${index}`} cx={p.x} cy={p.y} r={DOT_R} fill={fill} stroke="#fff" strokeWidth={4} />,
+      fill === '#fff' && <Circle key={`${side}${index}-in`} cx={p.x} cy={p.y} r={DOT_R - 4} fill={colors.border} />,
     ];
   };
 
@@ -221,7 +229,7 @@ export function MatchPairs({
           {pics.map((w, i) => (
             <Card key={w.word} enter="left" delay={i * 70} state={stateOf('pic', i, w.word)} height={cellH}>
               <View style={[styles.picCard, { backgroundColor: tint(colorOf(w.word)), borderBottomColor: darkOf(w.word) }]}>
-                <WordPicture word={w} size={cellH - 22} />
+                <WordPicture word={w} size={cellH - layout.w(22)} />
               </View>
             </Card>
           ))}
@@ -259,7 +267,7 @@ export function MatchPairs({
             {drag && rope(curve(anchor(drag.from), drag.from.side, drag.to), drag.from.side === 'pic' ? colorOf(wordOf(drag.from)) : accent, 'drag')}
             {pics.map((_, i) => plug('pic', i))}
             {labels.map((_, i) => plug('word', i))}
-            {drag && <Circle cx={drag.to.x} cy={drag.to.y} r={DOT + 3} fill="#fff" stroke={colors.border} strokeWidth={3} />}
+            {drag && <Circle cx={drag.to.x} cy={drag.to.y} r={DOT_R + 3} fill="#fff" stroke={colors.border} strokeWidth={3} />}
           </Svg>
         )}
       </View>
@@ -288,6 +296,7 @@ function Card({
   height: number;
   children: ReactNode;
 }) {
+  const styles = makeStyles(useLayout());
   const scale = useSharedValue(1);
   const shake = useSharedValue(0);
 
@@ -310,20 +319,20 @@ function Card({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.md, justifyContent: 'center' },
-  progress: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  progressSlot: { width: 30, alignItems: 'center' },
-  progressStar: { fontSize: 24, lineHeight: 30 },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  root: { flex: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), gap: w(space.md), justifyContent: 'center' },
+  progress: { flexDirection: 'row', justifyContent: 'center', gap: w(6) },
+  progressSlot: { width: w(30), alignItems: 'center' },
+  progressStar: { fontSize: f(24), lineHeight: f(30) },
   progressOff: { opacity: 0.2 },
-  board: { flexDirection: 'row', gap: COL_GAP, marginHorizontal: space.xs },
-  col: { flex: 1, gap: ROW_GAP },
+  board: { flexDirection: 'row', gap: w(COL_GAP), marginHorizontal: w(space.xs) },
+  col: { flex: 1, gap: w(ROW_GAP) },
   card: { flex: 1 },
   picCard: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 7,
@@ -333,9 +342,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space.sm,
+    paddingHorizontal: w(space.sm),
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 7,
@@ -343,6 +352,6 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   wrongCard: { borderColor: colors.red, borderBottomColor: '#D63A5A', backgroundColor: '#FFE8EC' },
-  word: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 36, color: colors.text },
+  word: { fontFamily: fonts.bold, fontSize: f(28), lineHeight: f(36), color: colors.text },
   wordDone: { color: '#fff' },
 });

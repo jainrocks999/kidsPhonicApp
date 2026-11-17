@@ -2,6 +2,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { AppText } from './AppText';
 import { Pressy } from './Pressy';
 import { colors, radius, shadow } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 export function Button({
   label,
@@ -18,6 +19,7 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = makeStyles(useLayout());
   const solid = variant === 'solid';
   return (
     <Pressy
@@ -36,10 +38,10 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   btn: {
-    minHeight: 56,
-    paddingHorizontal: 28,
+    minHeight: w(56),
+    paddingHorizontal: w(28),
     borderRadius: radius.pill,
     borderBottomWidth: 4,
     borderBottomColor: 'transparent',

@@ -23,16 +23,21 @@ import { sample, shuffle } from '@/hooks/shuffle';
 import { colors, levelColors, levelDark, radius, shadow, space } from '@/theme';
 import type { Word } from '@/data/types';
 import type { GameProps } from './types';
+import { useLayout } from '@/hooks/useLayout';
 
 const PAIRS = 6;
 const PEEK_MS = 2600; // all cards face-up at the start: "remember them!"
 const MISMATCH_MS = 900;
 const SPARKS = ['✨', '⭐', '💫', '🌟'];
+/** Card width ÷ height. */
+const CARD_RATIO = 0.95;
 type Card = { key: string; word: string; face: 'pic' | 'text' };
 type Mood = 'idle' | 'happy' | 'oops' | 'party' | 'peek';
 const MASCOT: Record<Mood, string> = { idle: '🦊', happy: '🤩', oops: '🙈', party: '🥳', peek: '👀' };
 
 export function MemoryMatch({ level, words, onFinish }: GameProps) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const picked = useMemo(() => sample(words, PAIRS), [words]);
   const cards = useMemo<Card[]>(
     () =>
@@ -53,6 +58,19 @@ export function MemoryMatch({ level, words, onFinish }: GameProps) {
   const flips = useRef(0);
   const accent = levelColors[level.number - 1];
   const edge = levelDark[level.number - 1];
+
+  // Card size from the grid's real space: try 3×4 and 4×3, keep whichever gives bigger cards,
+  // so all 12 always fit (tall phones, tablets, landscape, split-screen).
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  const pad = layout.w(space.md);
+  const gap = layout.w(space.sm);
+  const fit = (cols: number) => {
+    const rows = Math.ceil(cards.length / cols);
+    const byW = (area.w - pad * 2 - gap * (cols - 1)) / cols;
+    const byH = ((area.h - pad * 2 - gap * (rows - 1)) / rows) * CARD_RATIO;
+    return Math.min(byW, byH);
+  };
+  const cardW = Math.max(0, Math.max(fit(3), fit(4)));
 
   // every timeout goes through here, so leaving the game cancels them all
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -136,25 +154,29 @@ export function MemoryMatch({ level, words, onFinish }: GameProps) {
             </AppText>
           </Animated.View>
         ) : (
-          <View style={{ width: 64 }} />
+          <View style={{ width: layout.w(64) }} />
         )}
       </View>
 
-      <View style={styles.grid}>
-        {cards.map((c, i) => (
-          <MemCard
-            key={c.key}
-            index={i}
-            card={c}
-            word={picked.find((p) => p.word === c.word)!}
-            shown={peek || open.includes(c.key) || matched.has(c.word)}
-            matched={matched.has(c.word)}
-            wrong={wrong.includes(c.key)}
-            accent={accent}
-            edge={edge}
-            onPress={() => flip(c)}
-          />
-        ))}
+      <View
+        style={[styles.grid, { padding: pad, gap }]}
+        onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {cardW > 0 &&
+          cards.map((c, i) => (
+            <MemCard
+              key={c.key}
+              index={i}
+              size={cardW}
+              card={c}
+              word={picked.find((p) => p.word === c.word)!}
+              shown={peek || open.includes(c.key) || matched.has(c.word)}
+              matched={matched.has(c.word)}
+              wrong={wrong.includes(c.key)}
+              accent={accent}
+              edge={edge}
+              onPress={() => flip(c)}
+            />
+          ))}
       </View>
     </View>
   );
@@ -162,6 +184,7 @@ export function MemoryMatch({ level, words, onFinish }: GameProps) {
 
 function MemCard({
   index,
+  size,
   card,
   word,
   shown,
@@ -172,6 +195,8 @@ function MemCard({
   onPress,
 }: {
   index: number;
+  /** card width in px (height follows CARD_RATIO) */
+  size: number;
   card: Card;
   word: Word;
   shown: boolean;
@@ -181,6 +206,7 @@ function MemCard({
   edge: string;
   onPress: () => void;
 }) {
+  const styles = makeStyles(useLayout());
   const flipV = useSharedValue(shown ? 1 : 0);
   const shake = useSharedValue(0);
   const pop = useSharedValue(1);
@@ -212,7 +238,8 @@ function MemCard({
 
   return (
     // cards "deal" in one by one; the flip/shake/pop transforms live on inner views
-    <Animated.View entering={ZoomIn.delay(index * 70).springify().damping(13)} style={styles.slot}>
+    <Animated.View entering={ZoomIn.delay(index * 70).springify().damping(13)}
+      style={{ width: size, height: size / CARD_RATIO }}>
       <Animated.View style={[styles.fill, wrapStyle]}>
         <Pressy silent onPress={onPress} style={styles.fill}>
           {/* back: the colourful "?" side */}
@@ -230,10 +257,17 @@ function MemCard({
               frontStyle,
             ]}
           >
-            {card.face === 'pic' ? <WordPicture word={word} size={64} /> : <AppText variant="heading">{card.word}</AppText>}
+            {card.face === 'pic' ? (
+              <WordPicture word={word} size={size * 0.6} />
+            ) : (
+              // long words shrink to fit the card instead of being cut
+              <AppText variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.word}>
+                {card.word}
+              </AppText>
+            )}
             {matched && (
               <Animated.View entering={BounceIn} style={styles.check}>
-                <AppText style={{ fontSize: 16, lineHeight: 20 }}>✅</AppText>
+                <AppText style={styles.checkText}>✅</AppText>
               </Animated.View>
             )}
           </Animated.View>
@@ -246,6 +280,7 @@ function MemCard({
 
 /** Four little stars pop out when a pair is found. */
 function MatchSparks() {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.sparks} pointerEvents="none">
       {SPARKS.map((e, i) => (
@@ -256,6 +291,7 @@ function MatchSparks() {
 }
 
 function Spark({ emoji, angle }: { emoji: string; angle: number }) {
+  const reach = useLayout().w(46);
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withTiming(1, { duration: 600, easing: Easing.out(Easing.quad) }));
@@ -264,8 +300,8 @@ function Spark({ emoji, angle }: { emoji: string; angle: number }) {
   const style = useAnimatedStyle(() => ({
     opacity: 1 - p.value,
     transform: [
-      { translateX: Math.cos(angle) * 46 * p.value },
-      { translateY: Math.sin(angle) * 46 * p.value },
+      { translateX: Math.cos(angle) * reach * p.value },
+      { translateY: Math.sin(angle) * reach * p.value },
       { scale: 0.7 + p.value * 0.6 },
     ],
   }));
@@ -276,30 +312,27 @@ function Spark({ emoji, angle }: { emoji: string; angle: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   root: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: space.lg,
-    paddingTop: space.sm,
+    paddingHorizontal: w(space.lg),
+    paddingTop: h(space.sm),
   },
-  streak: { width: 64, alignItems: 'center', paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.orange },
+  streak: { width: w(64), alignItems: 'center', paddingVertical: h(4), borderRadius: radius.pill, backgroundColor: colors.orange },
   grid: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     alignContent: 'center',
-    gap: space.sm,
-    padding: space.md,
   },
-  slot: { width: '30%', aspectRatio: 0.95 },
   fill: { width: '100%', height: '100%' },
   face: {
     ...StyleSheet.absoluteFill,
-    borderRadius: radius.md,
+    borderRadius: w(radius.md),
     alignItems: 'center',
     justifyContent: 'center',
     backfaceVisibility: 'hidden',
@@ -307,8 +340,10 @@ const styles = StyleSheet.create({
   },
   back: { borderBottomWidth: 6 }, // chunky 3D edge
   front: { backgroundColor: colors.surface, borderWidth: 3, borderColor: 'transparent' },
-  q: { fontSize: 38, lineHeight: 46, color: '#fff', fontFamily: undefined, fontWeight: '800' },
-  qDots: { position: 'absolute', bottom: 8, fontSize: 10, color: 'rgba(255,255,255,0.7)' },
-  check: { position: 'absolute', top: 4, right: 6 },
+  q: { fontSize: f(38), lineHeight: f(46), color: '#fff', fontFamily: undefined, fontWeight: '800' },
+  qDots: { position: 'absolute', bottom: w(8), fontSize: f(10), color: 'rgba(255,255,255,0.7)' },
+  check: { position: 'absolute', top: w(4), right: w(6) },
+  checkText: { fontSize: f(16), lineHeight: f(20) },
+  word: { paddingHorizontal: w(4) },
   sparks: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

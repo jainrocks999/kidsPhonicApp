@@ -15,6 +15,7 @@ import { play, praise, stopVoice, tryAgain } from '@/services/audio';
 import { recordError } from '@/services/analytics';
 import { useT } from '@/i18n';
 import { colors, shadow } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 const RECORD_MS = 2500;
 /** Peak level (dBFS) that counts as "the child said something". Room noise sits around -50. */
@@ -26,6 +27,9 @@ const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true };
  * (It checks that the child spoke, it does not grade pronunciation.)
  */
 export function VoiceRecorder({ word, onSuccess }: { word: string; onSuccess?: () => void }) {
+  const layout = useLayout();
+  const { f } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const recorder = useAudioRecorder(OPTIONS);
   const state = useAudioRecorderState(recorder, 80);
@@ -88,7 +92,7 @@ export function VoiceRecorder({ word, onSuccess }: { word: string; onSuccess?: (
     <>
       <Pressy silent disabled={recording} onPress={start} accessibilityLabel={t('vocabulary_mic_cd')}>
         <Animated.View style={[styles.mic, recording && { backgroundColor: colors.red }, pulse]}>
-          <AppText style={{ fontSize: 30 }}>{recording ? '🔴' : '🎤'}</AppText>
+          <AppText style={{ fontSize: f(30) }}>{recording ? '🔴' : '🎤'}</AppText>
         </Animated.View>
       </Pressy>
       <Celebration
@@ -108,11 +112,11 @@ export function VoiceRecorder({ word, onSuccess }: { word: string; onSuccess?: (
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ w }: ReturnType<typeof useLayout>) => StyleSheet.create({
   mic: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: w(64),
+    height: w(64),
+    borderRadius: w(32),
     backgroundColor: colors.yellow,
     alignItems: 'center',
     justifyContent: 'center',

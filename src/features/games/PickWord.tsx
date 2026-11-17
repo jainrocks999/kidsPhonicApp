@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   BounceIn,
   Easing,
@@ -21,6 +21,7 @@ import { speak } from '@/services/audio';
 import { colors, radius, shadow, space, unitColors, unitDark } from '@/theme';
 import { useRounds } from './useRounds';
 import type { GameProps } from './types';
+import { useLayout } from '@/hooks/useLayout';
 
 type Mood = 'idle' | 'happy' | 'oops';
 type OptionState = 'idle' | 'right' | 'wrong' | 'dim';
@@ -31,6 +32,8 @@ const RIGHT_DARK = '#13A850';
 const WRONG_DARK = '#D63A5A';
 
 export function PickWord({ words, onFinish }: GameProps) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const { item, index, total, answer } = useRounds(words, onFinish);
   const options = useMemo(
     () => shuffle([item, ...sample(words.filter((w) => w.word !== item.word), 2)]),
@@ -99,7 +102,8 @@ export function PickWord({ words, onFinish }: GameProps) {
   const pictureStyle = useAnimatedStyle(() => ({ transform: [{ translateY: float.value + hop.value }] }));
 
   return (
-    <View style={styles.root}>
+    // Scrolls instead of cutting off the last option when the picture + options don't fit.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       {/* progress dots instead of a plain "1/5" */}
       <View style={styles.topRow}>
         <Animated.View key={mood} entering={BounceIn}>
@@ -112,7 +116,7 @@ export function PickWord({ words, onFinish }: GameProps) {
               style={[
                 styles.dot,
                 i < index && { backgroundColor: colors.green, borderColor: colors.green },
-                i === index && { borderColor: colors.primary, width: 24 },
+                i === index && { borderColor: colors.primary, width: layout.w(24) },
               ]}
             />
           ))}
@@ -124,14 +128,14 @@ export function PickWord({ words, onFinish }: GameProps) {
             </AppText>
           </Animated.View>
         ) : (
-          <View style={{ width: 64 }} />
+          <View style={{ width: layout.w(64) }} />
         )}
       </View>
 
       <Animated.View key={item.word} entering={ZoomIn.springify().damping(12)} style={styles.pictureWrap}>
         <Animated.View style={pictureStyle}>
           <Pressy onPress={hear} style={styles.picture}>
-            <WordPicture word={item} size={180} />
+            <WordPicture word={item} size={layout.w(180)} />
             <View style={styles.speaker}>
               <AppText variant="heading">🔊</AppText>
             </View>
@@ -140,7 +144,7 @@ export function PickWord({ words, onFinish }: GameProps) {
         {mood === 'happy' && <Sparkles />}
       </Animated.View>
 
-      <View style={{ gap: space.md }}>
+      <View style={{ gap: layout.w(space.md) }}>
         {options.map((w, i) => {
           const state: OptionState =
             picked == null ? 'idle' : w.word === picked ? (w.word === item.word ? 'right' : 'wrong') : 'dim';
@@ -157,7 +161,7 @@ export function PickWord({ words, onFinish }: GameProps) {
           );
         })}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -176,6 +180,7 @@ function Option({
   dark: string;
   onPress: () => void;
 }) {
+  const styles = makeStyles(useLayout());
   const shake = useSharedValue(0);
   const pop = useSharedValue(1);
   useEffect(() => {
@@ -211,6 +216,7 @@ function Option({
 
 /** Stars that fly out of the picture on a right answer. */
 function Sparkles() {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.sparkles} pointerEvents="none">
       {SPARKLES.map((emoji, i) => (
@@ -221,6 +227,7 @@ function Sparkles() {
 }
 
 function Spark({ emoji, angle }: { emoji: string; angle: number }) {
+  const reach = useLayout().w(130);
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }));
@@ -229,8 +236,8 @@ function Spark({ emoji, angle }: { emoji: string; angle: number }) {
   const style = useAnimatedStyle(() => ({
     opacity: 1 - p.value,
     transform: [
-      { translateX: Math.cos(angle) * 130 * p.value },
-      { translateY: Math.sin(angle) * 130 * p.value },
+      { translateX: Math.cos(angle) * reach * p.value },
+      { translateY: Math.sin(angle) * reach * p.value },
       { scale: 0.6 + p.value },
     ],
   }));
@@ -241,21 +248,22 @@ function Spark({ emoji, angle }: { emoji: string; angle: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, padding: space.lg, gap: space.lg, justifyContent: 'center' },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, padding: w(space.lg), gap: w(space.lg), justifyContent: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
-  streak: { width: 64, alignItems: 'center', paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.orange },
+  dots: { flexDirection: 'row', gap: w(6) },
+  dot: { width: w(14), height: w(14), borderRadius: w(7), borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
+  streak: { width: w(64), alignItems: 'center', paddingVertical: h(4), borderRadius: radius.pill, backgroundColor: colors.orange },
   pictureWrap: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-  picture: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, ...shadow },
+  picture: { backgroundColor: colors.surface, borderRadius: w(radius.lg), padding: w(space.lg), ...shadow },
   speaker: {
     position: 'absolute',
-    right: -8,
-    bottom: -8,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    right: w(-8),
+    bottom: w(-8),
+    width: w(44),
+    height: w(44),
+    borderRadius: w(22),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.yellow,
@@ -264,13 +272,13 @@ const styles = StyleSheet.create({
   sparkles: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   option: {
     flexDirection: 'row',
-    gap: space.sm,
+    gap: w(space.sm),
     backgroundColor: colors.surface,
     borderRadius: radius.pill,
-    paddingVertical: space.md,
+    paddingVertical: h(space.md),
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: 6, // chunky 3D edge
   },
-  mark: { fontSize: 22, lineHeight: 28 },
+  mark: { fontSize: f(22), lineHeight: f(28) },
 });

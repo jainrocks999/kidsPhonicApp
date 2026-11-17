@@ -3,6 +3,7 @@ import { Icon, type IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { navTap } from '@/services/ads';
 import { colors, shadow } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 /** Darken a #rrggbb colour for the button's 3D bottom edge. */
 function shade(hex: string, amount = 0.22) {
@@ -15,7 +16,7 @@ function shade(hex: string, amount = 0.22) {
 export function IconButton({
   icon,
   onPress,
-  size = 48,
+  size: baseSize = 48,
   color = colors.surface,
   accessibilityLabel,
 }: {
@@ -27,6 +28,8 @@ export function IconButton({
 }) {
   const light = color.toUpperCase() === '#FFFFFF' || color === colors.surface;
   const edge = light ? colors.border : shade(color);
+  const { w } = useLayout();
+  const size = w(baseSize);
   return (
     <Pressy
       // Every previous / next arrow in the app goes through the fast-flipping check.

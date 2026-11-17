@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { AppText } from '@/components/AppText';
@@ -17,6 +17,7 @@ import { useProgress } from '@/store/progress';
 import { usePurchases } from '@/store/purchases';
 import { useSettings } from '@/store/settings';
 import { useT, type StringKey } from '@/i18n';
+import { useLayout } from '@/hooks/useLayout';
 import { colors, fonts, levelInk, radius, shadow, space, unitColors, unitDark } from '@/theme';
 
 const PAD = space.md;
@@ -29,7 +30,9 @@ export default function UnitScreen() {
   const { lessons, stories, games } = useProgress();
   const allLevels = usePurchases((s) => s.allLevels);
   const language = useSettings((s) => s.language);
-  const { width } = useWindowDimensions();
+  const layout = useLayout();
+  const { width, w, f } = layout;
+  const styles = makeStyles(layout);
 
   useEffect(() => {
     play(promptAudio('pick_lesson', language));
@@ -48,7 +51,7 @@ export default function UnitScreen() {
   const unlockAll = allLevels || !LOCK_CONTENT;
   const lessonLocked = (i: number) => !unlockAll && nextLesson !== -1 && i > nextLesson;
   const extrasLocked = !unlockAll && doneCount < unit.lessons.length;
-  const gameW = (width - PAD * 2 - GAP) / 2;
+  const gameW = (width - w(PAD) * 2 - w(GAP)) / 2;
   // "Lesson %1$d: %2$s" → "Lesson 2" (keeps the translated word)
   const lessonName = (n: number) => t('lesson_sheet_lesson_label', n, '').replace(/[\s:]+$/, '');
 
@@ -68,7 +71,7 @@ export default function UnitScreen() {
             const letters = lesson.displayLetter.replace(/ /g, '\n');
             const twoLines = letters.includes('\n');
             const longest = Math.max(...letters.split('\n').map((l) => l.length));
-            const letterSize = (twoLines ? 30 : 54) * (longest <= 2 ? 1 : longest === 3 ? 0.8 : 0.64);
+            const letterSize = f(twoLines ? 30 : 54) * (longest <= 2 ? 1 : longest === 3 ? 0.8 : 0.64);
 
             return (
               <Pressy
@@ -98,8 +101,8 @@ export default function UnitScreen() {
                     {lessonName(i + 1)}
                   </AppText>
                   <View style={styles.words}>
-                    {lesson.words.slice(0, 3).map((w) => (
-                      <WordPicture key={w.word} word={w} size={36} />
+                    {lesson.words.slice(0, 3).map((word) => (
+                      <WordPicture key={word.word} word={word} size={w(36)} />
                     ))}
                   </View>
                   <View style={styles.stars}>
@@ -146,7 +149,7 @@ export default function UnitScreen() {
                 </View>
                 {extrasLocked && <View style={styles.lockVeil} pointerEvents="none" />}
                 {!!stories[story.id] && (
-                  <View style={[styles.doneBadge, { top: 10, right: 10 }]}>
+                  <View style={[styles.doneBadge, { top: w(10), right: w(10) }]}>
                     <AppText style={styles.doneBadgeText}>✓</AppText>
                   </View>
                 )}
@@ -177,7 +180,7 @@ export default function UnitScreen() {
                 </View>
                 <AppText style={[styles.gameLabel, { color: extrasLocked ? '#9EA3BF' : edge }]} numberOfLines={2}>{label}</AppText>
                 {played && (
-                  <View style={[styles.doneBadge, { top: -8, right: -8 }]}>
+                  <View style={[styles.doneBadge, { top: w(-8), right: w(-8) }]}>
                     <AppText style={styles.doneBadgeText}>⭐</AppText>
                   </View>
                 )}
@@ -191,6 +194,7 @@ export default function UnitScreen() {
 }
 
 function SectionHeader({ emoji, title, count }: { emoji: string; title: string; count?: string }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.header}>
       <AppText style={styles.headerEmoji}>{emoji}</AppText>
@@ -204,146 +208,147 @@ function SectionHeader({ emoji, title, count }: { emoji: string; title: string; 
   );
 }
 
-const styles = StyleSheet.create({
-  page: { paddingHorizontal: PAD, paddingBottom: space.xl * 2 },
+/** Styles built from useLayout: w() = size/horizontal, h() = vertical spacing, f() = font. */
+const makeStyles = ({ w, h, f }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  page: { paddingHorizontal: w(PAD), paddingBottom: h(space.xl * 2) },
   center: { textAlign: 'center' },
 
   /* section header */
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.lg, marginBottom: GAP + 4 },
-  headerEmoji: { fontSize: 28, lineHeight: 36 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: w(10), marginTop: h(space.lg), marginBottom: h(GAP + 4) },
+  headerEmoji: { fontSize: f(28), lineHeight: f(36) },
   headerTitle: {
     flex: 1,
     fontFamily: fonts.bold,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: f(26),
+    lineHeight: f(32),
     color: colors.text,
     textShadowColor: 'rgba(255,255,255,0.9)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 0,
   },
-  headerCount: { backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 4, ...shadow },
-  headerCountText: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.text },
+  headerCount: { backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: w(14), paddingVertical: h(4), ...shadow },
+  headerCountText: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.text },
 
   /* lessons */
-  stack: { gap: GAP + 4 },
+  stack: { gap: h(GAP + 4) },
   lesson: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: w(14),
     backgroundColor: '#fff',
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderBottomWidth: 8,
-    padding: 12,
+    padding: w(12),
     ...shadow,
   },
   letterTile: {
-    width: 100,
-    height: 100,
-    borderRadius: 24,
+    width: w(100),
+    height: w(100),
+    borderRadius: w(24),
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: w(6),
   },
-  lockGlyph: { fontSize: 46, lineHeight: 58 },
+  lockGlyph: { fontSize: f(46), lineHeight: f(58) },
   lockVeil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(158,163,191,0.45)' },
-  lessonInfo: { flex: 1, gap: 6 },
-  lessonTitle: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28 },
-  words: { flexDirection: 'row', gap: 6 },
-  stars: { flexDirection: 'row', gap: 2 },
-  star: { fontSize: 18, lineHeight: 22 },
+  lessonInfo: { flex: 1, gap: h(6) },
+  lessonTitle: { fontFamily: fonts.bold, fontSize: f(22), lineHeight: f(28) },
+  words: { flexDirection: 'row', gap: w(6) },
+  stars: { flexDirection: 'row', gap: w(2) },
+  star: { fontSize: f(18), lineHeight: f(22) },
   starOff: { opacity: 0.2 },
   play: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
+    width: w(56),
+    height: w(56),
+    borderRadius: w(18),
     borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playText: { color: '#fff', fontFamily: fonts.bold, fontSize: 24, lineHeight: 30 },
+  playText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(24), lineHeight: f(30) },
   nextTag: {
     position: 'absolute',
-    top: -14,
-    right: 18,
+    top: w(-14),
+    right: w(18),
     backgroundColor: colors.yellow,
     borderRadius: radius.pill,
     borderWidth: 2,
     borderColor: '#fff',
-    paddingHorizontal: 12,
-    paddingVertical: 2,
+    paddingHorizontal: w(12),
+    paddingVertical: h(2),
   },
-  nextTagText: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.text },
+  nextTagText: { fontFamily: fonts.bold, fontSize: f(14), lineHeight: f(20), color: colors.text },
 
   /* story */
   story: {
     backgroundColor: '#fff',
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 8,
-    padding: 10,
-    gap: 10,
+    padding: w(10),
+    gap: h(10),
     ...shadow,
   },
   cover: {
     aspectRatio: 16 / 9,
-    borderRadius: 20,
+    borderRadius: w(20),
     overflow: 'hidden',
     backgroundColor: colors.orange,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  coverEmoji: { fontSize: 72, lineHeight: 88 },
+  coverEmoji: { fontSize: f(72), lineHeight: f(88) },
   coverPlay: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
+    width: w(68),
+    height: w(68),
+    borderRadius: w(22),
     backgroundColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
   },
-  coverPlayText: { fontSize: 30, lineHeight: 36, color: colors.orange, fontFamily: fonts.bold, marginLeft: 4 },
-  storyTitle: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.text, textAlign: 'center', paddingBottom: 4 },
+  coverPlayText: { fontSize: f(30), lineHeight: f(36), color: colors.orange, fontFamily: fonts.bold, marginLeft: w(4) },
+  storyTitle: { fontFamily: fonts.bold, fontSize: f(22), lineHeight: f(28), color: colors.text, textAlign: 'center', paddingBottom: h(4) },
 
   /* games */
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: w(GAP) },
   game: {
     backgroundColor: '#fff',
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 8,
-    padding: 8,
-    gap: 8,
+    padding: w(8),
+    gap: h(8),
     ...shadow,
   },
-  gameArt: { height: 104, borderRadius: 20, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  gameArt: { height: w(104), borderRadius: w(20), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   gameShine: {
     position: 'absolute',
-    top: 10,
-    left: 14,
-    width: 30,
-    height: 12,
-    borderRadius: 8,
+    top: w(10),
+    left: w(14),
+    width: w(30),
+    height: w(12),
+    borderRadius: w(8),
     backgroundColor: 'rgba(255,255,255,0.4)',
     transform: [{ rotate: '-25deg' }],
   },
-  gameEmoji: { fontSize: 56, lineHeight: 68 },
-  gameLabel: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, textAlign: 'center', minHeight: 46, textAlignVertical: 'center' },
+  gameEmoji: { fontSize: f(56), lineHeight: f(68) },
+  gameLabel: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(23), textAlign: 'center', minHeight: f(46), textAlignVertical: 'center' },
 
   doneBadge: {
     position: 'absolute',
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: w(34),
+    height: w(34),
+    borderRadius: w(17),
     backgroundColor: colors.green,
     borderWidth: 3,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  doneBadgeText: { color: '#fff', fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
+  doneBadgeText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(15), lineHeight: f(20) },
 });

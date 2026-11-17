@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,6 +14,7 @@ import { AppText } from './AppText';
 import { Pressy } from './Pressy';
 import { RainbowText } from './RainbowText';
 import { colors, fonts, shadow } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 export interface TrainCar {
   key: string;
@@ -70,7 +71,8 @@ export function PhonicsTrain({
   /** The train waits off-screen until this turns true (e.g. once the page has scrolled it into view). */
   start?: boolean;
 }) {
-  const { width } = useWindowDimensions();
+  // The train is drawn at phone size, then scaled as one piece so every part stays lined up.
+  const { width, scale } = useLayout();
   const scroll = useRef<ScrollViewInstance>(null);
 
   // x of every car, to scroll the current one into view
@@ -86,6 +88,7 @@ export function PhonicsTrain({
     seats += c.seats.length;
   });
   const contentW = x + CABOOSE_W + 40;
+  const contentH = TRAIN_H + FLAG_H + 30;
 
   // chug in from the right, then park the current car mid-screen
   const drive = useSharedValue(width);
@@ -98,7 +101,7 @@ export function PhonicsTrain({
     rattle.set(withRepeat(withTiming(1, { duration: 900, easing: Easing.linear }), -1, false));
     const target = current >= 0 ? xs[current] + carWidth(cars[current]) / 2 : contentW;
     const id = setTimeout(
-      () => scroll.current?.scrollTo({ x: Math.max(0, target - width / 2), animated: true }),
+      () => scroll.current?.scrollTo({ x: Math.max(0, target * scale - width / 2), animated: true }),
       1500,
     );
     return () => clearTimeout(id);
@@ -113,28 +116,30 @@ export function PhonicsTrain({
       ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ width: contentW, height: TRAIN_H + FLAG_H + 30 }}>
-      <Track width={contentW} />
-      <Animated.View style={[styles.train, trainStyle]}>
-        <Engine levelNumber={levelNumber} color={color} edge={edge} drive={drive} />
-        {cars.map((car, i) => (
-            <View key={car.key} style={styles.row}>
-              <Coupler />
-              <Car
-                car={car}
-                index={i}
-                passengerOffset={seatOffsets[i]}
-                active={i === current}
-                startLabel={startLabel}
-                drive={drive}
-                rattle={rattle}
-                palette={palette}
-              />
-            </View>
-        ))}
-        <Coupler />
-        <Caboose done={allDone} active={current === -1} drive={drive} rattle={rattle} />
-      </Animated.View>
+      contentContainerStyle={{ width: contentW * scale, height: contentH * scale }}>
+      <View style={{ width: contentW, height: contentH, transform: [{ scale }], transformOrigin: 'top left' }}>
+        <Track width={contentW} />
+        <Animated.View style={[styles.train, trainStyle]}>
+          <Engine levelNumber={levelNumber} color={color} edge={edge} drive={drive} />
+          {cars.map((car, i) => (
+              <View key={car.key} style={styles.row}>
+                <Coupler />
+                <Car
+                  car={car}
+                  index={i}
+                  passengerOffset={seatOffsets[i]}
+                  active={i === current}
+                  startLabel={startLabel}
+                  drive={drive}
+                  rattle={rattle}
+                  palette={palette}
+                />
+              </View>
+          ))}
+          <Coupler />
+          <Caboose done={allDone} active={current === -1} drive={drive} rattle={rattle} />
+        </Animated.View>
+      </View>
     </ScrollView>
   );
 }

@@ -21,6 +21,7 @@ import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { useT, type StringKey } from '@/i18n';
 import { levelColors, space } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 const GAMES: Record<GameId, (p: GameProps) => React.JSX.Element> = {
   bubble: BubblePop,
@@ -44,6 +45,7 @@ export default function GameScreen() {
   const acting = useRef(false);
   const finished = useRef(false);
   const meta = GAME_META[gameId];
+  const { w } = useLayout();
 
   const words = useMemo(() => {
     const seen = new Map<string, Word>();
@@ -74,7 +76,7 @@ export default function GameScreen() {
 
   return (
     <Screen title={`${meta.emoji} ${title}`}>
-      <AppText variant="caption" style={{ textAlign: 'center', paddingHorizontal: space.lg }}>
+      <AppText variant="caption" style={{ textAlign: 'center', paddingHorizontal: w(space.lg) }}>
         {t(meta.guide)}
       </AppText>
       <Game

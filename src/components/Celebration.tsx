@@ -17,6 +17,7 @@ import { Pressy } from './Pressy';
 import { colors, fonts, radius, shadow, space, unitColors } from '@/theme';
 import { playSfx } from '@/services/audio';
 import { sfx } from '@/assets';
+import { useLayout } from '@/hooks/useLayout';
 
 const CONFETTI_COUNT = 26;
 const RAYS = 14;
@@ -43,6 +44,7 @@ export function Celebration({
   /** colour of the title ribbon */
   accent?: string;
 }) {
+  const styles = makeStyles(useLayout());
   useEffect(() => {
     if (visible && !silent) playSfx(sfx.complete);
   }, [visible, silent]);
@@ -134,6 +136,7 @@ function shade(hex: string, amount: number) {
 
 /** Soft light rays slowly turning behind the card. */
 function Sunburst() {
+  const styles = makeStyles(useLayout());
   const { width, height } = useWindowDimensions();
   const size = Math.max(width, height) * 1.3;
   const spin = useSharedValue(0);
@@ -232,33 +235,33 @@ function ConfettiPiece({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: space.lg },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: w(space.lg) },
   sunburst: { position: 'absolute' },
   card: {
     width: '100%',
-    maxWidth: 400,
-    marginTop: 56,
+    maxWidth: w(400),
+    marginTop: h(56),
     backgroundColor: colors.surface,
-    borderRadius: 32,
+    borderRadius: w(32),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
     borderBottomColor: colors.border,
-    paddingTop: 70,
-    paddingBottom: space.lg,
-    paddingHorizontal: space.lg,
+    paddingTop: h(70),
+    paddingBottom: h(space.lg),
+    paddingHorizontal: w(space.lg),
     alignItems: 'center',
-    gap: space.md,
+    gap: w(space.md),
     ...shadow,
   },
   badge: {
     position: 'absolute',
-    top: -62,
+    top: w(-62),
     alignSelf: 'center',
-    width: 124,
-    height: 124,
-    borderRadius: 62,
+    width: w(124),
+    height: w(124),
+    borderRadius: w(62),
     backgroundColor: colors.yellow,
     borderWidth: 6,
     borderColor: '#fff',
@@ -266,12 +269,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow,
   },
-  badgeEmoji: { fontSize: 64, lineHeight: 78 },
-  stars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: -space.sm },
-  starMiddle: { marginBottom: 12 },
-  star: { fontSize: 44, lineHeight: 54 },
+  badgeEmoji: { fontSize: f(64), lineHeight: f(78) },
+  stars: { flexDirection: 'row', alignItems: 'flex-end', gap: w(6), marginTop: h(-space.sm) },
+  starMiddle: { marginBottom: h(12) },
+  star: { fontSize: f(44), lineHeight: f(54) },
   starOff: { opacity: 0.2 },
-  ribbon: { alignSelf: 'stretch', marginHorizontal: -space.lg - 12, height: 72 },
+  ribbon: { alignSelf: 'stretch', marginHorizontal: w(-space.lg - 12), height: w(72) },
   // sits over the ribbon's band (top 4/64 → 50/64 of the height), clear of the tails
   ribbonBand: {
     position: 'absolute',
@@ -284,18 +287,18 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fonts.bold,
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: f(28),
+    lineHeight: f(34),
     color: '#fff',
     textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.18)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 0,
   },
-  subtitle: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.textMuted, textAlign: 'center' },
-  actions: { alignSelf: 'stretch', gap: space.sm, marginTop: space.xs },
+  subtitle: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.textMuted, textAlign: 'center' },
+  actions: { alignSelf: 'stretch', gap: w(space.sm), marginTop: h(space.xs) },
   primary: {
-    height: 60,
+    height: w(60),
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -305,9 +308,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 7,
     borderBottomColor: '#13A850',
   },
-  primaryText: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: '#fff' },
+  primaryText: { fontFamily: fonts.bold, fontSize: f(22), lineHeight: f(28), color: '#fff' },
   secondary: {
-    height: 52,
+    height: w(52),
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -316,5 +319,5 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderBottomWidth: 6,
   },
-  secondaryText: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.text },
+  secondaryText: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.text },
 });

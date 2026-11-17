@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Pressy } from '@/components/Pressy';
 import { RainbowText } from '@/components/RainbowText';
@@ -13,10 +13,14 @@ import { useT } from '@/i18n';
 import { colors, fonts, levelColors, levelInk, radius, shadow, space } from '@/theme';
 import { Bouncy, KaraokeLine, SoundWaves, StepGuide, spanAt, wordAt } from '../fx';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 type Part = 'idle' | 'sound' | 'stretch' | 'sentence' | 'teacher';
 
 export function SoundIntro({ lessonRef, onReady }: StepProps) {
+  const layout = useLayout();
+  const { w, f } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level, assetKey } = lessonRef;
   const accent = levelColors[level.number - 1];
@@ -77,17 +81,18 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
   const sentenceWord = part === 'sentence' ? word : -1;
 
   return (
-    <View style={styles.root}>
+    // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
       <StepGuide emoji="👂" text={t('step_guide_sound_intro')} />
 
       <Pressy onPress={readAlong} silent style={[styles.card, { borderBottomColor: accent }]} accessibilityLabel={t('sound_intro_listen')}>
         <View style={styles.letterBox}>
-          <SoundWaves active={letterTalks} size={170} color={accent} />
+          <SoundWaves active={letterTalks} size={w(170)} color={accent} />
           <Bouncy active={part === 'sound' || part === 'stretch'} beatKey={burst} strength={0.4}>
-            <RainbowText text={lesson.displayLetter} size={120} palette={levelInk[level.number - 1]} />
+            <RainbowText text={lesson.displayLetter} size={f(120)} palette={levelInk[level.number - 1]} />
           </Bouncy>
         </View>
-        <KaraokeLine chunks={sounds} active={chip} accent={accent} size={32} isKey={() => true} />
+        <KaraokeLine chunks={sounds} active={chip} accent={accent} size={f(32)} isKey={() => true} />
         <Pressy onPress={teacher} style={[styles.listen, { backgroundColor: accent }]}>
           <AppText style={styles.listenText}>🔊 {t('sound_intro_listen')}</AppText>
         </Pressy>
@@ -95,44 +100,45 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
 
       <View style={styles.example}>
         <Bouncy active={false} beatKey={sentenceWord >= 0 && isKey(sentence[sentenceWord] ?? '') ? sentenceWord : -1} strength={0.8}>
-          <WordPicture word={lesson.words[0]} size={100} />
+          <WordPicture word={lesson.words[0]} size={w(100)} />
         </Bouncy>
-        <KaraokeLine chunks={sentence} active={sentenceWord} accent={accent} size={26} isKey={isKey} />
+        <KaraokeLine chunks={sentence} active={sentenceWord} accent={accent} size={f(26)} isKey={isKey} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.md, justifyContent: 'center' },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, paddingHorizontal: w(space.md), paddingTop: h(space.sm), paddingBottom: h(space.md), gap: w(space.md), justifyContent: 'center' },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
     alignItems: 'center',
-    paddingTop: space.md,
-    paddingBottom: space.lg,
-    paddingHorizontal: space.md,
-    gap: space.md,
+    paddingTop: h(space.md),
+    paddingBottom: h(space.lg),
+    paddingHorizontal: w(space.md),
+    gap: w(space.md),
     overflow: 'hidden',
     ...shadow,
   },
-  letterBox: { height: 160, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  listen: { borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 8 },
-  listenText: { color: '#fff', fontFamily: fonts.bold, fontSize: 18, lineHeight: 24 },
+  letterBox: { height: w(160), alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  listen: { borderRadius: radius.pill, paddingHorizontal: w(18), paddingVertical: h(8) },
+  listenText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24) },
   example: {
     alignItems: 'center',
-    gap: space.sm,
+    gap: w(space.sm),
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
-    paddingVertical: space.md,
-    paddingHorizontal: space.md,
+    paddingVertical: h(space.md),
+    paddingHorizontal: w(space.md),
     ...shadow,
   },
 });

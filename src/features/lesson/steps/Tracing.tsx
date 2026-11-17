@@ -11,6 +11,7 @@ import { colors, fonts, levelColors, radius, shadow, space } from '@/theme';
 import { StepGuide } from '../fx';
 import { FRESH, GUIDE, advance, frameFor, lift, strokesFor, type Ink, type Pt, type Stroke } from '../strokes';
 import type { StepProps } from '../types';
+import { useLayout } from '@/hooks/useLayout';
 
 type CaseMode = 'upper' | 'lower';
 
@@ -24,10 +25,13 @@ const ARROW_EVERY = 11;
 const pts = (s: Pt[]) => s.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
 export function Tracing({ lessonRef, onDone }: StepProps) {
+  const layout = useLayout();
+  const { w } = layout;
+  const styles = makeStyles(layout);
   const t = useT();
   const { lesson, level } = lessonRef;
   const { width } = useWindowDimensions();
-  const size = Math.min(width - space.lg * 2 - 8, 340); // 8 = the card's side borders
+  const size = Math.min(width - w(space.lg) * 2 - 8, w(340)); // 8 = the card's side borders
   const accent = levelColors[level.number - 1];
   const [caseMode, setCaseMode] = useState<CaseMode>('upper');
   const [scores, setScores] = useState<Partial<Record<CaseMode, number>>>({});
@@ -220,22 +224,22 @@ export function Tracing({ lessonRef, onDone }: StepProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md, alignItems: 'center', justifyContent: 'center' },
-  tabs: { flexDirection: 'row', gap: space.sm },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  root: { flex: 1, paddingHorizontal: w(space.lg), paddingTop: h(space.sm), gap: w(space.md), alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', gap: w(space.sm) },
   tab: {
-    paddingHorizontal: space.lg,
-    paddingVertical: 6,
+    paddingHorizontal: w(space.lg),
+    paddingVertical: h(6),
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderBottomWidth: 4,
     borderBottomColor: colors.border,
   },
-  tabText: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, color: colors.text },
+  tabText: { fontFamily: fonts.bold, fontSize: f(20), lineHeight: f(26), color: colors.text },
   // the border lives on this outer card so the touch area inside lines up exactly with the Svg
   card: {
     backgroundColor: '#FFFDF6',
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 4,
     borderColor: '#fff',
     borderBottomWidth: 10,
@@ -246,22 +250,22 @@ const styles = StyleSheet.create({
   result: {
     position: 'absolute',
     alignSelf: 'center',
-    bottom: space.md,
+    bottom: w(space.md),
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.94)',
-    borderRadius: radius.lg,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.xs,
+    borderRadius: w(radius.lg),
+    paddingHorizontal: w(space.lg),
+    paddingVertical: h(space.xs),
   },
-  resultStars: { fontSize: 34, lineHeight: 42 },
-  resultText: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, color: colors.green },
-  actions: { flexDirection: 'row', gap: space.md },
+  resultStars: { fontSize: f(34), lineHeight: f(42) },
+  resultText: { fontFamily: fonts.bold, fontSize: f(26), lineHeight: f(32), color: colors.green },
+  actions: { flexDirection: 'row', gap: w(space.md) },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 18,
-    height: 52,
+    gap: w(6),
+    paddingHorizontal: w(18),
+    height: w(52),
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderBottomWidth: 5,
@@ -269,6 +273,6 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   actionOff: { opacity: 0.5 },
-  actionEmoji: { fontSize: 24, lineHeight: 30 },
-  actionText: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.text },
+  actionEmoji: { fontSize: f(24), lineHeight: f(30) },
+  actionText: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.text },
 });

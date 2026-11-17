@@ -17,6 +17,7 @@ import { isUnitComplete, levelProgress, useProgress } from '@/store/progress';
 import { usePurchases } from '@/store/purchases';
 import { useSettings } from '@/store/settings';
 import { useT, type StringKey } from '@/i18n';
+import { useLayout } from '@/hooks/useLayout';
 import { colors, levelColors, levelDark, levelInk, radius, shadow, space, unitColors, unitDark } from '@/theme';
 
 export default function LevelScreen() {
@@ -26,6 +27,7 @@ export default function LevelScreen() {
   const lessons = useProgress((s) => s.lessons);
   const allLevels = usePurchases((s) => s.allLevels);
   const language = useSettings((s) => s.language);
+  const { w, h } = useLayout();
 
   useEffect(() => {
     play(promptAudio('pick_unit', language));
@@ -86,7 +88,10 @@ export default function LevelScreen() {
       title={t('level_name', level.number, t(`home_level_${level.number}_title` as StringKey))}>
       <ScrollView
         ref={scroll}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[
+          styles.list,
+          { gap: h(space.lg + 4), paddingTop: h(space.sm), paddingBottom: h(space.lg) },
+        ]}
         showsVerticalScrollIndicator={false}
         onLayout={(e) => {
           viewH.current = e.nativeEvent.layout.height;
@@ -97,13 +102,28 @@ export default function LevelScreen() {
           revealTrain();
         }}>
         {/* ---------- level banner ---------- */}
-        <View style={[styles.banner, { backgroundColor: accent, borderBottomColor: dark }]}>
-          <View style={[styles.bubble, { top: -24, left: -20, width: 90, height: 90 }]} />
-          <View style={[styles.bubble, { bottom: -30, right: 70, width: 70, height: 70 }]} />
+        <View
+          style={[
+            styles.banner,
+            {
+              backgroundColor: accent,
+              borderBottomColor: dark,
+              gap: w(space.md),
+              marginHorizontal: w(space.md),
+              borderRadius: w(radius.lg),
+              padding: w(space.md),
+            },
+          ]}>
+          <View style={[styles.bubble, { top: w(-24), left: w(-20), width: w(90), height: w(90) }]} />
+          <View style={[styles.bubble, { bottom: w(-30), right: w(70), width: w(70), height: w(70) }]} />
 
-          <View style={styles.bannerInfo}>
-            <View style={styles.topRow}>
-              <View style={[styles.numCircle, { borderBottomColor: dark }]}>
+          <View style={[styles.bannerInfo, { gap: h(8) }]}>
+            <View style={[styles.topRow, { gap: w(8) }]}>
+              <View
+                style={[
+                  styles.numCircle,
+                  { borderBottomColor: dark, width: w(34), height: w(34), borderRadius: w(17) },
+                ]}>
                 <AppText variant="heading" style={{ color: accent }}>{level.number}</AppText>
               </View>
               <AppText variant="caption" style={styles.age}>{level.ageRange}</AppText>
@@ -111,16 +131,26 @@ export default function LevelScreen() {
             <AppText variant="heading" style={{ color: '#fff' }} numberOfLines={2}>
               {t(`home_level_${level.number}_title` as StringKey)}
             </AppText>
-            <View style={styles.progressRow}>
+            <View style={[styles.progressRow, { gap: w(8) }]}>
               <View style={{ flex: 1 }}>
-                <ProgressBar value={overall} color={colors.yellow} height={10} />
+                <ProgressBar value={overall} color={colors.yellow} height={h(10)} />
               </View>
               <AppText variant="caption" style={{ color: '#fff' }}>{Math.round(overall * 100)}%</AppText>
             </View>
           </View>
 
-          <View style={[styles.imageWrap, { borderColor: dark, transform: [{ rotate: '3deg' }] }]}>
-            <Image source={levelImage(level.number)} style={styles.image} contentFit="contain" />
+          <View
+            style={[
+              styles.imageWrap,
+              {
+                borderColor: dark,
+                transform: [{ rotate: '3deg' }],
+                width: w(96),
+                height: w(96),
+                borderRadius: w(radius.md),
+              },
+            ]}>
+            <Image source={levelImage(level.number)} style={{ width: w(82), height: w(82) }} contentFit="contain" />
           </View>
         </View>
 
@@ -156,43 +186,33 @@ export default function LevelScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, justifyContent: 'space-between', gap: space.lg + 4, paddingTop: space.sm, paddingBottom: space.lg },
+  // Sizes / spacing are applied inline via useLayout so they scale on tablets.
+  list: { flexGrow: 1, justifyContent: 'space-between' },
 
   /* banner */
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    marginHorizontal: space.md,
-    borderRadius: radius.lg,
     borderBottomWidth: 8,
-    padding: space.md,
     overflow: 'hidden',
     ...shadow,
   },
   bubble: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' },
-  bannerInfo: { flex: 1, gap: 8 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bannerInfo: { flex: 1 },
+  topRow: { flexDirection: 'row', alignItems: 'center' },
   numCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
     backgroundColor: '#fff',
     borderBottomWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
   age: { color: '#fff', opacity: 0.95 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  progressRow: { flexDirection: 'row', alignItems: 'center' },
   imageWrap: {
-    width: 96,
-    height: 96,
-    borderRadius: radius.md,
     backgroundColor: '#fff',
     borderWidth: 3,
     borderBottomWidth: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  image: { width: 82, height: 82 },
 });

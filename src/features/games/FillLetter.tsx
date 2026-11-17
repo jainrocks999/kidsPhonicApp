@@ -22,6 +22,7 @@ import { colors, levelColors, radius, shadow, space, unitColors, unitDark } from
 import { useRounds } from './useRounds';
 import type { GameProps } from './types';
 import type { Word } from '@/data/types';
+import { useLayout } from '@/hooks/useLayout';
 
 type Mood = 'idle' | 'happy' | 'oops';
 const MASCOT: Record<Mood, string> = { idle: '🐰', happy: '🤩', oops: '🙈' };
@@ -44,6 +45,8 @@ export function missingChunk(word: Word, patterns: string[]): [string, string, s
 }
 
 export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const { width } = useWindowDimensions();
   const pool = useMemo(() => words.filter((w) => !/\s|-/.test(w.word)), [words]);
   const { item, index, total, answer } = useRounds(pool, onFinish);
@@ -56,9 +59,13 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
 
   // letter tiles shrink for long words so the whole word always fits on one line
   const letters = before.length + missing.length + after.length;
-  const tileW = Math.max(30, Math.min(56, Math.floor((width - space.lg * 2 - GAP * (letters - 1)) / letters)));
+  const gap = layout.w(GAP);
+  const tileW = Math.max(
+    layout.w(30),
+    Math.min(layout.w(56), Math.floor((width - layout.w(space.lg) * 2 - gap * (letters - 1)) / letters)),
+  );
   const tileH = Math.round(tileW * 1.3);
-  const slotW = missing.length * tileW + (missing.length - 1) * GAP;
+  const slotW = missing.length * tileW + (missing.length - 1) * gap;
 
   // both are tagged with their round: on the first render of a new round the reset effect hasn't run yet,
   // and a chip with the same label as last round's answer would otherwise mount already "placed" (hidden)
@@ -149,7 +156,7 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
               style={[
                 styles.dot,
                 i < index && { backgroundColor: colors.green, borderColor: colors.green },
-                i === index && { borderColor: accent, width: 24 },
+                i === index && { borderColor: accent, width: layout.w(24) },
               ]}
             />
           ))}
@@ -161,13 +168,13 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
             </AppText>
           </View>
         ) : (
-          <View style={{ width: 64 }} />
+          <View style={{ width: layout.w(64) }} />
         )}
       </View>
 
       <Animated.View key={item.word} entering={FadeIn.duration(300)} style={styles.pictureWrap}>
         <Pressy onPress={() => play(undefined, item.word)} style={styles.picture}>
-          <WordPicture word={item} size={150} />
+          <WordPicture word={item} size={layout.w(150)} />
           <View style={styles.speaker}>
             <AppText variant="heading">🔊</AppText>
           </View>
@@ -188,7 +195,7 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
             placed ? styles.slotDone : { borderColor: accent },
           ]}
         >
-          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: accent, borderRadius: radius.sm }, glowStyle]} />
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: accent, borderRadius: layout.w(radius.sm) }, glowStyle]} />
           {placed ? (
             <Animated.View entering={FadeIn.duration(200)} style={styles.slotLetters}>
               {missing.split('').map((ch, i) => tile(ch, i, colors.green))}
@@ -250,6 +257,9 @@ function DragChip({
   resetSignal: number;
   onDrop: (label: string) => void;
 }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
+  const grab = layout.w(GRAB); // read by the gesture worklets as a plain number
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   const scale = useSharedValue(1);
@@ -286,13 +296,13 @@ function DragChip({
       ty.set(e.translationY);
       const r = slot.value;
       const inside =
-        e.absoluteX > r.x - GRAB && e.absoluteX < r.x + r.w + GRAB && e.absoluteY > r.y - GRAB && e.absoluteY < r.y + r.h + GRAB;
+        e.absoluteX > r.x - grab && e.absoluteX < r.x + r.w + grab && e.absoluteY > r.y - grab && e.absoluteY < r.y + r.h + grab;
       hover.set(withTiming(inside ? 1 : 0, { duration: 120 }));
     })
     .onEnd((e) => {
       const r = slot.value;
       const inside =
-        e.absoluteX > r.x - GRAB && e.absoluteX < r.x + r.w + GRAB && e.absoluteY > r.y - GRAB && e.absoluteY < r.y + r.h + GRAB;
+        e.absoluteX > r.x - grab && e.absoluteX < r.x + r.w + grab && e.absoluteY > r.y - grab && e.absoluteY < r.y + r.h + grab;
       hover.set(withTiming(0, { duration: 120 }));
       if (inside) {
         runOnJS(onDrop)(label); // parent decides: right → fades in, wrong → resetSignal glides it back
@@ -332,51 +342,51 @@ function DragChip({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, padding: space.lg, gap: space.md, justifyContent: 'center' },
+const makeStyles = ({ h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  root: { flex: 1, padding: w(space.lg), gap: w(space.md), justifyContent: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
-  streak: { width: 64, alignItems: 'center', paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.orange },
+  dots: { flexDirection: 'row', gap: w(6) },
+  dot: { width: w(14), height: w(14), borderRadius: w(7), borderWidth: 2, borderColor: colors.border, backgroundColor: '#fff' },
+  streak: { width: w(64), alignItems: 'center', paddingVertical: h(4), borderRadius: radius.pill, backgroundColor: colors.orange },
   pictureWrap: { alignSelf: 'center' },
-  picture: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, ...shadow },
+  picture: { backgroundColor: colors.surface, borderRadius: w(radius.lg), padding: w(space.md), ...shadow },
   speaker: {
     position: 'absolute',
-    right: -8,
-    bottom: -8,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    right: w(-8),
+    bottom: w(-8),
+    width: w(40),
+    height: w(40),
+    borderRadius: w(20),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.yellow,
     ...shadow,
   },
-  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: GAP },
+  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: w(GAP) },
   tile: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.sm,
+    borderRadius: w(radius.sm),
     borderBottomWidth: 4,
     borderBottomColor: colors.border,
   },
   slot: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.sm,
+    borderRadius: w(radius.sm),
     borderWidth: 3,
     borderStyle: 'dashed',
     backgroundColor: 'rgba(255,255,255,0.6)',
     overflow: 'hidden',
   },
   slotDone: { borderWidth: 0, backgroundColor: 'transparent' },
-  slotLetters: { flexDirection: 'row', gap: GAP },
-  options: { flexDirection: 'row', justifyContent: 'center', gap: space.md, zIndex: 20, elevation: 20 },
+  slotLetters: { flexDirection: 'row', gap: w(GAP) },
+  options: { flexDirection: 'row', justifyContent: 'center', gap: w(space.md), zIndex: 20, elevation: 20 },
   chip: {
-    minWidth: 84,
-    borderRadius: radius.md,
-    padding: space.md,
+    minWidth: w(84),
+    borderRadius: w(radius.md),
+    padding: w(space.md),
     alignItems: 'center',
     borderBottomWidth: 6, // chunky 3D edge
     ...shadow,

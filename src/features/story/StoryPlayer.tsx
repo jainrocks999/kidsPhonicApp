@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import Animated, {
   Easing,
   Keyframe,
@@ -28,6 +28,7 @@ import { logEvent } from '@/services/analytics';
 import { useT } from '@/i18n';
 import { colors, levelColors, radius, shadow, space } from '@/theme';
 import { KaraokeLine } from '@/features/lesson/fx';
+import { useLayout } from '@/hooks/useLayout';
 
 const NEXT_PAGE_DELAY = 900; // pause after narration before the page turns by itself
 const START_DELAY = 350; // pause after a page turn before narration starts
@@ -64,8 +65,10 @@ function keyWordTest(story: Story) {
 
 /** Picture-book player: scene image + narration with word-by-word highlighting, auto page turn. */
 export function StoryPlayer({ story }: { story: Story }) {
+  const layout = useLayout();
+  const styles = makeStyles(layout);
   const t = useT();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const completeStory = useProgress((s) => s.completeStory);
   const [page, setPage] = useState(-1); // -1 = title page
   const [playing, setPlaying] = useState(false);
@@ -196,9 +199,30 @@ export function StoryPlayer({ story }: { story: Story }) {
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   const isKey = useMemo(() => keyWordTest(story), [story]);
+
+  // Auto-scroll the text box so the word being read stays in view when a page's text is too long.
+  const textScroll = useRef<ScrollViewInstance>(null);
+  const textViewH = useRef(0); // visible height of the text box
+  const lineY = useRef(0); // where the karaoke line starts inside the scroll content
+  const chunkPos = useRef<{ y: number; h: number }[]>([]); // each word's place inside the line
+  // new page → back to the top (the new words report their own positions as they lay out)
+  useEffect(() => {
+    textScroll.current?.scrollTo({ y: 0, animated: false });
+  }, [page]);
+  useEffect(() => {
+    const c = chunkPos.current[activeWord];
+    if (activeWord < 0 || !c || !textViewH.current) return;
+    // keep the spoken line about a third of the way down; ScrollView clamps at both ends,
+    // so short text that already fits never moves
+    const y = lineY.current + c.y - textViewH.current / 3;
+    textScroll.current?.scrollTo({ y: Math.max(0, y), animated: true });
+  }, [activeWord]);
   const img = scene ? storyImage(story, scene.scene) : storyImage(story, 1);
-  const frameW = Math.min(width - space.lg * 2, 520);
-  const frameH = frameW * (1536 / 2752);
+  // Picture fills the width, but never more than ~40% of the screen height so the text keeps room
+  // (tablets in landscape, split-screen).
+  const ratio = 1536 / 2752;
+  const frameW = Math.min(width - layout.w(space.lg) * 2, layout.w(520), (height * 0.4) / ratio);
+  const frameH = frameW * ratio;
 
   const replay = () => {
     setFinished(false);
@@ -232,7 +256,7 @@ export function StoryPlayer({ story }: { story: Story }) {
                 <Image source={img} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
               ) : (
                 <LinearGradient colors={[accent, colors.yellow]} style={[StyleSheet.absoluteFill, styles.placeholder]}>
-                  <AppText style={{ fontSize: 64 }}>📖</AppText>
+                  <AppText style={{ fontSize: layout.f(64) }}>📖</AppText>
                 </LinearGradient>
               )}
             </Animated.View>
@@ -247,22 +271,29 @@ export function StoryPlayer({ story }: { story: Story }) {
         </View>
 
         <View style={styles.textBox}>
-          <ScrollView contentContainerStyle={styles.textScroll} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            ref={textScroll}
+            onLayout={(e) => (textViewH.current = e.nativeEvent.layout.height)}
+            contentContainerStyle={styles.textScroll}
+            showsVerticalScrollIndicator={false}>
             {page === -1 && (
               <AppText variant="caption" style={{ textAlign: 'center' }}>
                 {story.phonics_used.join(' · ')}
               </AppText>
             )}
             {/* same read-along as the lessons: the spoken word lifts and glows, phonics words stay coloured */}
-            <KaraokeLine
-              key={`text-${page}`}
-              chunks={words}
-              active={activeWord}
-              accent={accent}
-              size={page === -1 ? 30 : 24}
-              isKey={isKey}
-              stagger={45}
-            />
+            <View onLayout={(e) => (lineY.current = e.nativeEvent.layout.y)}>
+              <KaraokeLine
+                key={`text-${page}`}
+                chunks={words}
+                active={activeWord}
+                accent={accent}
+                size={layout.f(page === -1 ? 30 : 24)}
+                isKey={isKey}
+                stagger={45}
+                onChunkLayout={(i, y, h) => (chunkPos.current[i] = { y, h })}
+              />
+            </View>
           </ScrollView>
         </View>
 
@@ -313,12 +344,15 @@ export function StoryPlayer({ story }: { story: Story }) {
 
 /** Progress dot: the current page stretches into a pill; visited pages keep a lighter tint. */
 function Dot({ active, visited, accent, onPress }: { active: boolean; visited: boolean; accent: string; onPress: () => void }) {
-  const w = useSharedValue(active ? 26 : 10);
+  const layout = useLayout();
+  const styles = makeStyles(layout);
+  const target = layout.w(active ? 26 : 10);
+  const dotW = useSharedValue(target);
   useEffect(() => {
-    w.set(withTiming(active ? 26 : 10, { duration: 250 }));
+    dotW.set(withTiming(target, { duration: 250 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
-  const style = useAnimatedStyle(() => ({ width: w.value }));
+  }, [target]);
+  const style = useAnimatedStyle(() => ({ width: dotW.value }));
   return (
     <Pressy silent onPress={onPress} style={styles.dotHit}>
       <Animated.View
@@ -328,24 +362,24 @@ function Dot({ active, visited, accent, onPress }: { active: boolean; visited: b
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, padding: space.lg, gap: space.lg, alignItems: 'center' },
-  frame: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface, ...shadow },
+const makeStyles = ({ h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  root: { flex: 1, padding: w(space.lg), gap: w(space.lg), alignItems: 'center' },
+  frame: { borderRadius: w(radius.lg), overflow: 'hidden', backgroundColor: colors.surface, ...shadow },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
   counter: {
     position: 'absolute',
-    right: space.sm,
-    bottom: space.sm,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
+    right: w(space.sm),
+    bottom: w(space.sm),
+    paddingHorizontal: w(space.sm),
+    paddingVertical: h(2),
     borderRadius: radius.pill,
     backgroundColor: 'rgba(25,20,60,0.55)',
   },
-  textBox: { flex: 1, alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: radius.lg, ...shadow },
-  textScroll: { flexGrow: 1, justifyContent: 'center', padding: space.lg, gap: space.sm },
+  textBox: { flex: 1, alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: w(radius.lg), ...shadow },
+  textScroll: { flexGrow: 1, justifyContent: 'center', padding: w(space.lg), gap: w(space.sm) },
   dots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  dotHit: { paddingHorizontal: 4, paddingVertical: 8 },
-  dot: { height: 10, borderRadius: 5 },
-  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.xl },
+  dotHit: { paddingHorizontal: w(4), paddingVertical: h(8) },
+  dot: { height: w(10), borderRadius: w(5) },
+  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: w(space.xl) },
   off: { opacity: 0.3 },
 });
