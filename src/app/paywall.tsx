@@ -10,6 +10,7 @@ import { buyProduct, iapAvailable, restoreAllPurchases } from '@/services/iap';
 import { PRODUCT_ALL_LEVELS, PRODUCT_NO_ADS, usePurchases, type ProductId } from '@/store/purchases';
 import { useT } from '@/i18n';
 import { colors, fonts, radius, shadow, space } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { privacyUrl?: string; termsUrl?: string };
 
@@ -26,6 +27,7 @@ const descriptionFor = (product: Product | undefined, fallback: string) =>
 const priceFor = (product: Product | undefined) => product?.displayPrice ?? '—';
 
 function Feature({ emoji, title, text }: { emoji: string; title: string; text: string }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.feature}>
       <AppText style={styles.featureEmoji}>{emoji}</AppText>
@@ -56,6 +58,7 @@ function PlanCard({
   disabled?: boolean;
   highlight?: boolean;
 }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={[styles.plan, highlight && styles.planHighlight]}>
       {!!badge && (
@@ -64,7 +67,7 @@ function PlanCard({
         </View>
       )}
       <View style={styles.planTop}>
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={styles.planInfo}>
           <AppText style={styles.planLabel}>{label}</AppText>
           <AppText variant="caption" style={styles.planDesc}>{description}</AppText>
         </View>
@@ -81,6 +84,7 @@ function PlanCard({
 }
 
 export default function Paywall() {
+  const styles = makeStyles(useLayout());
   const t = useT();
   const noAds = usePurchases((s) => s.noAds);
   const allLevels = usePurchases((s) => s.allLevels);
@@ -202,25 +206,26 @@ export default function Paywall() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { padding: space.lg, gap: space.md, paddingBottom: space.xl * 2 },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  // centred column on tablets so cards don't stretch edge to edge
+  root: { width: '100%', maxWidth: w(560), alignSelf: 'center', padding: w(space.lg), gap: w(space.md), paddingBottom: h(space.xl * 2) },
 
   hero: {
     backgroundColor: 'rgba(255,255,255,0.9)',
-    borderRadius: radius.lg,
-    padding: space.md,
+    borderRadius: w(radius.lg),
+    padding: w(space.md),
     alignItems: 'center',
-    gap: space.xs,
+    gap: w(space.xs),
     ...shadow,
   },
-  heroEmoji: { fontSize: 44, lineHeight: 54 },
+  heroEmoji: { fontSize: f(44), lineHeight: f(54) },
   heroText: { textAlign: 'center', fontFamily: fonts.bold, color: colors.primaryDark },
 
   thanks: {
     backgroundColor: colors.green,
-    borderRadius: radius.md,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
+    borderRadius: w(radius.md),
+    paddingVertical: h(space.sm),
+    paddingHorizontal: w(space.md),
     borderBottomWidth: 5,
     borderBottomColor: '#13A850',
   },
@@ -228,61 +233,62 @@ const styles = StyleSheet.create({
 
   features: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
-    padding: space.md,
-    gap: space.md,
+    padding: w(space.md),
+    gap: w(space.md),
     ...shadow,
   },
-  feature: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  featureEmoji: { fontSize: 30, lineHeight: 38 },
-  featureTitle: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.text },
+  feature: { flexDirection: 'row', alignItems: 'center', gap: w(space.md) },
+  featureEmoji: { fontSize: f(30), lineHeight: f(38) },
+  featureTitle: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.text },
   featureText: { color: colors.textMuted },
 
   plan: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
-    padding: space.md,
-    gap: space.md,
+    padding: w(space.md),
+    gap: w(space.md),
     ...shadow,
   },
   planHighlight: { borderColor: colors.yellow, borderBottomColor: '#E0A800' },
-  planTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  planLabel: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.text },
+  planTop: { flexDirection: 'row', alignItems: 'center', gap: w(space.sm) },
+  planInfo: { flex: 1, gap: h(4) },
+  planLabel: { fontFamily: fonts.bold, fontSize: f(22), lineHeight: f(28), color: colors.text },
   planDesc: { color: colors.textMuted },
   price: { color: colors.primaryDark },
   badge: {
     position: 'absolute',
-    top: -14,
-    right: 18,
+    top: w(-14),
+    right: w(18),
     backgroundColor: colors.yellow,
     borderRadius: radius.pill,
     borderWidth: 2,
     borderColor: '#fff',
-    paddingHorizontal: 12,
-    paddingVertical: 2,
+    paddingHorizontal: w(12),
+    paddingVertical: h(2),
   },
   badgeText: { fontFamily: fonts.bold, color: colors.text },
 
   unlocked: {
     backgroundColor: 'rgba(255,255,255,0.9)',
-    borderRadius: radius.lg,
-    padding: space.lg,
+    borderRadius: w(radius.lg),
+    padding: w(space.lg),
     alignItems: 'center',
-    gap: space.xs,
+    gap: w(space.xs),
     ...shadow,
   },
-  unlockedEmoji: { fontSize: 48, lineHeight: 58 },
+  unlockedEmoji: { fontSize: f(48), lineHeight: f(58) },
   unlockedTitle: { color: colors.primaryDark },
 
   notice: { textAlign: 'center', color: colors.textMuted },
-  legal: { flexDirection: 'row', justifyContent: 'center', gap: space.lg, paddingTop: space.xs },
+  legal: { flexDirection: 'row', justifyContent: 'center', gap: w(space.lg), paddingTop: h(space.xs) },
   link: { color: colors.primaryDark, fontFamily: fonts.bold, textDecorationLine: 'underline' },
 });

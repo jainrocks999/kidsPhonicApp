@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withDelay,
   withRepeat,
@@ -73,7 +76,12 @@ export function PhonicsTrain({
 }) {
   // The train is drawn at phone size, then scaled as one piece so every part stays lined up.
   const { width, scale } = useLayout();
-  const scroll = useRef<ScrollViewInstance>(null);
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  // scroll offset in train units — scrolling slides the train over the fixed track, so the wheels roll with it
+  const scrollX = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollX.set(e.contentOffset.x / scale);
+  });
 
   // x of every car, to scroll the current one into view
   // and the first passenger of every car, so animals don't repeat car to car
@@ -111,16 +119,27 @@ export function PhonicsTrain({
 
   const trainStyle = useAnimatedStyle(() => ({ transform: [{ translateX: drive.value }] }));
 
+  // how far the train has rolled to the left on screen (drive-in + scrolling)
+  const roll = useDerivedValue(() => drive.value - scrollX.value);
+
   return (
-    <ScrollView
-      ref={scroll}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ width: contentW * scale, height: contentH * scale }}>
+    <View style={{ height: contentH * scale }}>
+      {/* the track is pinned to the screen; only the train moves over it */}
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { width: width / scale, transform: [{ scale }], transformOrigin: 'top left' }]}>
+        <Track width={width / scale} />
+      </View>
+      <Animated.ScrollView
+        ref={scroll}
+        horizontal
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ width: contentW * scale, height: contentH * scale }}>
       <View style={{ width: contentW, height: contentH, transform: [{ scale }], transformOrigin: 'top left' }}>
-        <Track width={contentW} />
         <Animated.View style={[styles.train, trainStyle]}>
-          <Engine levelNumber={levelNumber} color={color} edge={edge} drive={drive} />
+          <Engine levelNumber={levelNumber} color={color} edge={edge} drive={roll} />
           {cars.map((car, i) => (
               <View key={car.key} style={styles.row}>
                 <Coupler />
@@ -130,17 +149,18 @@ export function PhonicsTrain({
                   passengerOffset={seatOffsets[i]}
                   active={i === current}
                   startLabel={startLabel}
-                  drive={drive}
+                  drive={roll}
                   rattle={rattle}
                   palette={palette}
                 />
               </View>
           ))}
           <Coupler />
-          <Caboose done={allDone} active={current === -1} drive={drive} rattle={rattle} />
+          <Caboose done={allDone} active={current === -1} drive={roll} rattle={rattle} />
         </Animated.View>
       </View>
-    </ScrollView>
+      </Animated.ScrollView>
+    </View>
   );
 }
 
@@ -159,7 +179,7 @@ function Track({ width }: { width: number }) {
 }
 
 function Wheel({ size, drive, left, top }: { size: number; drive: SharedValue<number>; left: number; top: number }) {
-  // roll with the train: distance / radius
+  // roll with the train: distance / radius (moving left → counter-clockwise)
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${(drive.value / (size / 2)) * (180 / Math.PI)}deg` }] }));
   return (
     <Animated.View style={[styles.wheel, { width: size, height: size, borderRadius: size / 2, left, top }, spin]}>
@@ -290,7 +310,7 @@ function Car({
               {locked ? '🔒' : complete ? '✓' : car.number}
             </AppText>
           </View>
-          {active && !locked && <View style={[styles.glow, { width: w + 14, borderColor: colors.yellow }]} pointerEvents="none" />}
+          {active && !locked && <View style={[styles.glow, { width: w + 14, borderColor: colors.yellow,zIndex:-999 }]} pointerEvents="none" />}
         </Pressy>
       </Animated.View>
       <View style={[styles.chassis, { width: w - 8, left: 4 }]} />

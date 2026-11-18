@@ -10,11 +10,13 @@ import { usePurchases } from '@/store/purchases';
 import { useSettings } from '@/store/settings';
 import { useT } from '@/i18n';
 import { colors, fonts, radius, shadow, space } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { privacyUrl?: string; termsUrl?: string; supportEmail?: string };
 
 /** Section heading as a white pill, so it stays readable over the scenery. */
 function SectionLabel({ children }: { children: string }) {
+  const styles = makeStyles(useLayout());
   return (
     <View style={styles.sectionLabel}>
       <AppText variant="caption" style={styles.sectionLabelText}>{children}</AppText>
@@ -39,6 +41,7 @@ function Row({
   right?: React.ReactNode;
   danger?: boolean;
 }) {
+  const styles = makeStyles(useLayout());
   return (
     <Pressy disabled={!onPress} onPress={onPress} style={styles.row}>
       <View style={[styles.iconTile, { backgroundColor: tint }]}>
@@ -62,6 +65,8 @@ export default function Settings() {
   const reset = useProgress((p) => p.reset);
   const allLevels = usePurchases((p) => p.allLevels);
   const version = Constants.expoConfig?.version ?? '';
+  const layout = useLayout();
+  const styles = makeStyles(layout);
 
   return (
     <Screen title={t('setting_title')}>
@@ -84,6 +89,8 @@ export default function Settings() {
             label={t('setting_sound_effects')}
             right={
               <Switch
+                // Switch has no size prop — scale it with the rest of the row
+                style={{ transform: [{ scale: layout.scale }] }}
                 value={s.soundEffects}
                 onValueChange={s.setSoundEffects}
                 trackColor={{ false: colors.locked, true: colors.green }}
@@ -139,36 +146,37 @@ export default function Settings() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { padding: space.lg, gap: space.sm, paddingBottom: space.xl * 2 },
+const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.create({
+  // centred column on tablets so rows don't stretch edge to edge
+  root: { width: '100%', maxWidth: w(560), alignSelf: 'center', padding: w(space.lg), gap: w(space.sm), paddingBottom: h(space.xl * 2) },
 
   sectionLabel: {
     alignSelf: 'flex-start',
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: radius.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    paddingHorizontal: w(14),
+    paddingVertical: h(4),
   },
-  sectionLabelText: { fontFamily: fonts.bold, color: colors.primaryDark, fontSize: 14 },
+  sectionLabelText: { fontFamily: fonts.bold, color: colors.primaryDark, fontSize: f(14) },
 
   // Same chunky 3D card as the home/level screens: white rim + thick bottom edge.
   group: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: w(radius.lg),
     borderWidth: 3,
     borderColor: '#fff',
     borderBottomWidth: 8,
     borderBottomColor: colors.border,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-    marginBottom: space.md,
+    paddingHorizontal: w(space.sm),
+    paddingVertical: h(space.xs),
+    marginBottom: h(space.md),
     ...shadow,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4, minHeight: 60, paddingHorizontal: space.sm, paddingVertical: space.sm },
-  iconTile: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.16)' },
-  iconGlyph: { fontSize: 19, lineHeight: 26 },
-  rowLabel: { flex: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.text },
-  valuePill: { backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: w(space.sm + 4), minHeight: w(60), paddingHorizontal: w(space.sm), paddingVertical: h(space.sm) },
+  iconTile: { width: w(40), height: w(40), borderRadius: w(13), alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.16)' },
+  iconGlyph: { fontSize: f(19), lineHeight: f(26) },
+  rowLabel: { flex: 1, fontFamily: fonts.bold, fontSize: f(16), color: colors.text },
+  valuePill: { backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: w(12), paddingVertical: h(3) },
   valueText: { color: colors.primaryDark, fontFamily: fonts.bold },
-  chevron: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 28, color: colors.locked },
+  chevron: { fontFamily: fonts.bold, fontSize: f(26), lineHeight: f(28), color: colors.locked },
 });
