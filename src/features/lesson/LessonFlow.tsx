@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, ZoomIn } from 'react-native-reanimated';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { AppText } from '@/components/AppText';
 import { Celebration } from '@/components/Celebration';
 import { Icon } from '@/components/Icon';
@@ -44,6 +44,9 @@ const STEPS: Record<StepId, { component: (p: StepProps) => React.JSX.Element; ti
   trace: { component: Tracing, title: 'tracing_title', prompt: 'step_trace' },
   story: { component: LetterStory, title: 'story_title', prompt: 'step_story' },
 };
+
+/** Steps played by dragging a finger across the screen. */
+const DRAG_STEPS = new Set<StepId>(['match', 'trace']);
 
 export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
   const layout = useLayout();
@@ -177,6 +180,9 @@ export function LessonFlow({ lessonRef }: { lessonRef: LessonRef }) {
 
   return (
     <Screen title={`${lesson.displayLetter} · ${t(step.title)}`}>
+      {/* iOS: a finger drag while tracing / matching must not be taken as the swipe-back
+          gesture (on iOS 26+ that gesture starts anywhere on the screen, not only at the edge). */}
+      <Stack.Screen options={{ gestureEnabled: !DRAG_STEPS.has(steps[stepIndex]) }} />
       {introDoneFor === stepIndex ? (
         <Animated.View
           key={`${lesson.id}-${stepIndex}`}
