@@ -46,18 +46,33 @@ export async function initAudio() {
   await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' });
 }
 
+/* Safety net: if the "finished" event never arrives (e.g. iOS never started the clip), resolve
+   anyway so steps waiting on play()/praise() can't hang. Re-armed from live progress while playing. */
+const START_TIMEOUT_MS = 8000;
+const END_GRACE_MS = 1500;
+let watchdog: ReturnType<typeof setTimeout> | null = null;
+function armWatchdog(ms: number) {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = setTimeout(settle, ms);
+}
+
 function getVoice() {
   if (!voice) {
     voice = createAudioPlayer(null, { updateInterval: 50 });
     voice.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       progressListeners.forEach((cb) => cb(s.currentTime * 1000, s.playing, s.duration * 1000));
       if (s.didJustFinish) settle();
+      else if (pending && s.playing && s.duration > 0) {
+        armWatchdog(Math.max(0, s.duration - s.currentTime) * 1000 + END_GRACE_MS);
+      }
     });
   }
   return voice;
 }
 
 function settle() {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = null;
   const done = pending;
   pending = null;
   setSpeaking(false);
@@ -79,16 +94,12 @@ export function play(source: AssetId | undefined, fallbackText?: string): Promis
   return new Promise<void>((resolve) => {
     pending = resolve;
     setSpeaking(true);
+    armWatchdog(START_TIMEOUT_MS);
     const p = getVoice();
+    // replace() loads the clip from its start, so play straight away. Waiting on seekTo(0) here
+    // could leave iOS silent: seeking an item that isn't ready yet may never complete.
     p.replace(source);
-    p.seekTo(0).finally(() => {
-      if (my === token) {
-        p.play();
-      } else {
-        // Interrupted before playback started — settle immediately so callers don't hang.
-        resolve();
-      }
-    });
+    if (my === token) p.play();
   });
 }
 
@@ -122,8 +133,8 @@ export function speak(text: string, opts: { rate?: number; onWord?: (charIndex: 
 export function playSfx(source: AssetId | undefined) {
   if (source == null || !useSettings.getState().soundEffects) return;
   if (!sfxPlayer) sfxPlayer = createAudioPlayer(null);
-  sfxPlayer.replace(source);
-  sfxPlayer.seekTo(0).finally(() => sfxPlayer?.play());
+  sfxPlayer.replace(source); // starts from 0 — no seekTo, see play()
+  sfxPlayer.play();
 }
 
 export const click = () => playSfx(sfxAssets.click);
