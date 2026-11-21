@@ -11,10 +11,10 @@
     "ios": {
       "supportsTablet": true,
       "buildNumber": "1",
-      "bundleIdentifier": "com.phonicsflashcards.kids"
+      "bundleIdentifier": "com.eflashApps.phonic"
     },
     "android": {
-      "package": "com.phonicsflashcards.kids",
+      "package": "com.eflashApps.phonic",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0EC19F",
