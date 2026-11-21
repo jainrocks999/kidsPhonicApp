@@ -4,21 +4,13 @@ import type { AssetId } from '@/assets';
 import { sfx as sfxAssets } from '@/assets';
 import { useSettings } from '@/store/settings';
 
-/**
- * Two app-wide channels:
- *  - voice: narration / prompts / word audio — a new play() interrupts the previous one.
- *  - sfx:   click / correct / complete — short, can overlap voice, muted by the settings toggle.
- * Anything with no bundled audio falls back to on-device TTS (expo-speech).
- */
+
 let voice: AudioPlayer | null = null;
 let sfxPlayer: AudioPlayer | null = null;
 let pending: (() => void) | null = null;
 let token = 0;
 type ProgressListener = (ms: number, playing: boolean, durationMs: number) => void;
 const progressListeners = new Set<ProgressListener>();
-
-/* "Is the voice channel talking right now?" — covers bundled audio and TTS alike, so the UI can
-   animate exactly while something is being said. */
 let speaking = false;
 const speakingListeners = new Set<() => void>();
 function setSpeaking(v: boolean) {
@@ -34,7 +26,6 @@ export function subscribeSpeaking(cb: () => void) {
   };
 }
 
-/** Voice-channel playback position in ms — drives karaoke-style highlighting. */
 export function subscribeVoiceProgress(cb: ProgressListener) {
   progressListeners.add(cb);
   return () => {
@@ -45,9 +36,6 @@ export function subscribeVoiceProgress(cb: ProgressListener) {
 export async function initAudio() {
   await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' });
 }
-
-/* Safety net: if the "finished" event never arrives (e.g. iOS never started the clip), resolve
-   anyway so steps waiting on play()/praise() can't hang. Re-armed from live progress while playing. */
 const START_TIMEOUT_MS = 8000;
 const END_GRACE_MS = 1500;
 let watchdog: ReturnType<typeof setTimeout> | null = null;
@@ -56,18 +44,33 @@ function armWatchdog(ms: number) {
   watchdog = setTimeout(settle, ms);
 }
 
-function getVoice() {
-  if (!voice) {
-    voice = createAudioPlayer(null, { updateInterval: 50 });
-    voice.addListener('playbackStatusUpdate', (s: AudioStatus) => {
-      progressListeners.forEach((cb) => cb(s.currentTime * 1000, s.playing, s.duration * 1000));
-      if (s.didJustFinish) settle();
-      else if (pending && s.playing && s.duration > 0) {
-        armWatchdog(Math.max(0, s.duration - s.currentTime) * 1000 + END_GRACE_MS);
-      }
-    });
+function release(p: AudioPlayer | null) {
+  if (!p) return;
+  try {
+    p.pause();
+    p.remove();
+  } catch {
+    // already released
   }
-  return voice;
+}
+
+
+// iOS: expo-audio deactivates the audio session ~100 ms after a pause() or a finished clip. Cutting a
+// prompt short (leaving a screen early) let that delayed deactivation land on the NEXT clip and
+// silence it. keepAudioSessionActive makes each player hold the session until it is removed.
+function newVoice(source: AssetId) {
+  release(voice);
+  const p = createAudioPlayer(source, { updateInterval: 50, keepAudioSessionActive: true });
+  voice = p;
+  p.addListener('playbackStatusUpdate', (s: AudioStatus) => {
+    if (p !== voice) return; // late event from a player we already dropped
+    progressListeners.forEach((cb) => cb(s.currentTime * 1000, s.playing, s.duration * 1000));
+    if (s.didJustFinish) settle();
+    else if (pending && s.playing && s.duration > 0) {
+      armWatchdog(Math.max(0, s.duration - s.currentTime) * 1000 + END_GRACE_MS);
+    }
+  });
+  return p;
 }
 
 function settle() {
@@ -82,7 +85,8 @@ function settle() {
 export function stopVoice() {
   token++;
   settle();
-  voice?.pause();
+  release(voice);
+  voice = null;
   Speech.stop();
 }
 
@@ -95,11 +99,12 @@ export function play(source: AssetId | undefined, fallbackText?: string): Promis
     pending = resolve;
     setSpeaking(true);
     armWatchdog(START_TIMEOUT_MS);
-    const p = getVoice();
-    // replace() loads the clip from its start, so play straight away. Waiting on seekTo(0) here
-    // could leave iOS silent: seeking an item that isn't ready yet may never complete.
-    p.replace(source);
-    if (my === token) p.play();
+    try {
+      const p = newVoice(source);
+      if (my === token) p.play(); // starts as soon as the clip has loaded
+    } catch {
+      settle();
+    }
   });
 }
 
@@ -132,9 +137,15 @@ export function speak(text: string, opts: { rate?: number; onWord?: (charIndex: 
 
 export function playSfx(source: AssetId | undefined) {
   if (source == null || !useSettings.getState().soundEffects) return;
-  if (!sfxPlayer) sfxPlayer = createAudioPlayer(null);
-  sfxPlayer.replace(source); // starts from 0 — no seekTo, see play()
-  sfxPlayer.play();
+  // Fresh player each time, same reason as newVoice(). Dropping the previous one cuts it short,
+  // which is fine for clicks and chimes.
+  release(sfxPlayer);
+  try {
+    sfxPlayer = createAudioPlayer(source, { keepAudioSessionActive: true });
+    sfxPlayer.play();
+  } catch {
+    sfxPlayer = null;
+  }
 }
 
 export const click = () => playSfx(sfxAssets.click);
