@@ -40,7 +40,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
-## This project (ABC Phonics Kids — React Native port of `com.beely.phonicskids`)
+## This project (Phonics Flashcards for Kids)
 
 - Content lives in `rn_assets/` (curriculum, stories, blend/chant timing meta, audio, images, fonts).
 - Metro only bundles literal `require()`s, so every media file is listed in `src/assets/registry.generated.ts`.
@@ -48,10 +48,10 @@ Docs: https://docs.expo.dev/eas/index.md
   Look media up through helpers in `src/assets/index.ts`, never by hand-built require paths.
 - Lesson audio folder key = `L{level}U{unit:02}_{letter}_{firstWord}` (see `lessonAssetKey`).
 - All content (5 levels × 8 units) is bundled in `rn_assets/` — no CDN. Anything missing falls back
-  to `expo-speech` TTS / emoji. `rn_assets/data/content_manifest.json` is the original app's pack list,
-  kept for reference only (unused).
-- State: zustand + AsyncStorage (`src/store`). Strings: `src/i18n/{en,vi}.json` (decoded from the APK).
-- No paywall/ads/locks by design: every level, unit, story and game is open.
+  to `expo-speech` TTS / emoji.
+- State: zustand + AsyncStorage (`src/store`). Strings: `src/i18n/{en,vi}.json`.
+- Monetization: `monetization.config.json` (AdMob + two non-consumable IAPs). Units unlock progressively
+  (`LOCK_CONTENT` in `src/config.ts`); purchases remove ads / unlock all levels.
 - No analytics yet: `services/analytics.ts` is a no-op boundary already called app-wide.
 - Native-only features (Play in-app updates) need a dev build: `npx expo run:android`.
 - `npm run licenses` regenerates `src/data/licenses.generated.json` (also on install).

@@ -67,6 +67,12 @@ export function initAds(): Promise<void> {
   return starting;
 }
 
+// initAds() is skipped at launch while a saved "no ads" unlock exists. If that unlock is later
+// removed (Debug: StoreKit transactions deleted), start ads now rather than on the next launch.
+usePurchases.subscribe((s, prev) => {
+  if (prev.noAds && !s.noAds) void initAds();
+});
+
 const cfg = monetization.admob;
 
 /**

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type * as Iap from 'expo-iap';
 import { logEvent, recordError } from './analytics';
@@ -46,10 +46,27 @@ async function handlePurchase(purchase: Iap.Purchase) {
   await finish(purchase);
 }
 
+function whenHydrated() {
+  if (usePurchases.persist.hasHydrated()) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const unsub = usePurchases.persist.onFinishHydration(() => {
+      unsub();
+      resolve();
+    });
+  });
+}
+
 export async function syncPurchases() {
   if (!iap || !connected) return false;
   try {
     const purchases = await iap.getAvailablePurchases();
+    // Debug only: mirror the store exactly, so transactions deleted in Xcode's StoreKit
+    // "Manage Transactions" re-lock the app. Release builds never revoke a saved unlock.
+    if (__DEV__) {
+      // Wait for the saved state to load first, or it would overwrite the reset afterwards.
+      await whenHydrated();
+      usePurchases.getState().reset();
+    }
     let found = false;
     for (const purchase of purchases) {
       if (!grant(purchase)) continue;
@@ -78,6 +95,15 @@ export async function initIAP() {
       recordError(error, 'iap purchase');
     }),
   ];
+  // Debug: re-check whenever the app comes back to the foreground, so transactions deleted in
+  // Xcode's StoreKit "Manage Transactions" re-lock the app without a reload.
+  if (__DEV__) {
+    subscriptions.push(
+      AppState.addEventListener('change', (state) => {
+        if (state === 'active') void syncPurchases();
+      }),
+    );
+  }
   try {
     connected = await iap.initConnection();
     if (!connected) return;

@@ -13,8 +13,6 @@
       "Read(./package-lock.json)",
       "Read(./src/assets/registry.generated.ts)",
       "Read(./src/data/licenses.generated.json)",
-      "Read(./rn_assets/data/aboutlibraries.json)",
-      "Read(./rn_assets/data/content_manifest.json)",
       "Read(./rn_assets/data/voice_timing.json)"
     ]
   },

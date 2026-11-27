@@ -72,7 +72,8 @@ export function BottomAdBanner({
       <View>
         <BannerAd
           unitId={unitId}
-          size={BannerAdSize.BANNER}
+          // Adaptive: full screen width, height picked by AdMob per device (fixed 320×50 looked tiny on iPad).
+          size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
           requestOptions={adRequestOptions}
 
           onAdFailedToLoad={pauseBannerAfterFailure}
