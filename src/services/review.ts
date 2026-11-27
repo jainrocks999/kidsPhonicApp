@@ -15,6 +15,6 @@ export async function maybeRequestReview(unitId: string) {
 export async function openStoreListing() {
   const url = StoreReview.storeUrl() ?? 'market://details?id=com.eflashApps.phonic';
   await Linking.openURL(url).catch(() =>
-    Linking.openURL('https://play.google.com/store/apps/details?id=com.eflashApps.phonic'),
+    Linking.openURL('https://play.google.com/store/apps/details?id=com.phonicsflashcards.kids'),
   );
 }
