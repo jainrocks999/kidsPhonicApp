@@ -14,6 +14,7 @@ import {
 } from "@/services/ads";
 import { usePurchases } from "@/store/purchases";
 import { colors, radius, space } from "@/theme";
+import { useLayout } from "@/hooks/useLayout";
 
 /** No banner before home, on the parent-only purchase flow, or where an interstitial runs. */
 const NO_BANNER = /^\/(onboarding|parental-gate|paywall|level-complete)?(\/|$)/;
@@ -52,7 +53,7 @@ export function BottomAdBanner({
   const ads = getAdsModule();
   const [gateVisible, setGateVisible] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
-
+const { h } = useLayout();
   // Passing the gate lets the grown-up tap the ad itself for a short time.
   useEffect(() => {
     if (!unlocked) return;
@@ -73,7 +74,8 @@ export function BottomAdBanner({
       <View>
         <BannerAd
           unitId={unitId}
-          // Fixed 320×50: adaptive banners grew up to 90pt tall and took too much of the screen.
+
+          maxHeight={h(58)}
           size={BannerAdSize.INLINE_ADAPTIVE_BANNER}
           requestOptions={adRequestOptions}
 
