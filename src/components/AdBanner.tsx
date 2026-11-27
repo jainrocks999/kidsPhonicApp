@@ -67,13 +67,14 @@ export function BottomAdBanner({
 
   return (
     <View
-      style={[styles.wrap, { backgroundColor, paddingBottom: insets.bottom }]}
+      // Half the home-indicator inset is enough clearance and keeps the strip short.
+      style={[styles.wrap, { backgroundColor, paddingBottom: Math.round(insets.bottom / 2) }]}
     >
       <View>
         <BannerAd
           unitId={unitId}
-          // Adaptive: full screen width, height picked by AdMob per device (fixed 320×50 looked tiny on iPad).
-          size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+          // Fixed 320×50: adaptive banners grew up to 90pt tall and took too much of the screen.
+          size={BannerAdSize.INLINE_ADAPTIVE_BANNER}
           requestOptions={adRequestOptions}
 
           onAdFailedToLoad={pauseBannerAfterFailure}

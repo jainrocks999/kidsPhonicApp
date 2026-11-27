@@ -2,7 +2,14 @@ import { AppState, Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type * as Iap from 'expo-iap';
 import { logEvent, recordError } from './analytics';
-import { isProductId, PRODUCT_IDS, usePurchases, type ProductId } from '@/store/purchases';
+import {
+  isProductId,
+  PRODUCT_ALL_LEVELS,
+  PRODUCT_IDS,
+  PRODUCT_NO_ADS,
+  usePurchases,
+  type ProductId,
+} from '@/store/purchases';
 
 type IapModule = typeof Iap;
 
@@ -56,24 +63,42 @@ function whenHydrated() {
   });
 }
 
-export async function syncPurchases() {
+const isUnacknowledged = (purchase: Iap.Purchase) =>
+  'isAcknowledgedAndroid' in purchase && purchase.isAcknowledgedAndroid === false;
+
+/**
+ * `grantOwned: true` (Restore button) unlocks everything the store account owns.
+ * `grantOwned: false` (app start / foreground) never restores old purchases: a fresh install
+ * stays locked until the user taps Restore. It only completes purchases that were paid but
+ * never acknowledged (app killed mid-purchase), so Google Play doesn't auto-refund them.
+ */
+export async function syncPurchases({ grantOwned }: { grantOwned: boolean }) {
   if (!iap || !connected) return false;
   try {
     const purchases = await iap.getAvailablePurchases();
-    // Debug only: mirror the store exactly, so transactions deleted in Xcode's StoreKit
-    // "Manage Transactions" re-lock the app. Release builds never revoke a saved unlock.
+    // Debug only: drop unlocks the store no longer has, so transactions deleted in Xcode's
+    // StoreKit "Manage Transactions" re-lock the app. Release builds never revoke a saved unlock.
     if (__DEV__) {
       // Wait for the saved state to load first, or it would overwrite the reset afterwards.
       await whenHydrated();
-      usePurchases.getState().reset();
+      const state = usePurchases.getState();
+      const kept = { noAds: state.noAds, allLevels: state.allLevels };
+      state.reset();
+      if (!grantOwned) {
+        const owned = new Set(purchases.filter((p) => p.purchaseState === 'purchased').map((p) => p.productId));
+        if (kept.allLevels && owned.has(PRODUCT_ALL_LEVELS)) state.grant(PRODUCT_ALL_LEVELS);
+        if (kept.noAds && (owned.has(PRODUCT_NO_ADS) || owned.has(PRODUCT_ALL_LEVELS))) {
+          state.grant(PRODUCT_NO_ADS);
+        }
+      }
     }
     let found = false;
     for (const purchase of purchases) {
+      const unacknowledged = isUnacknowledged(purchase);
+      if (!grantOwned && !unacknowledged) continue;
       if (!grant(purchase)) continue;
       found = true;
-      if ('isAcknowledgedAndroid' in purchase && purchase.isAcknowledgedAndroid === false) {
-        await finish(purchase);
-      }
+      if (unacknowledged) await finish(purchase);
     }
     return found;
   } catch (error) {
@@ -100,7 +125,7 @@ export async function initIAP() {
   if (__DEV__) {
     subscriptions.push(
       AppState.addEventListener('change', (state) => {
-        if (state === 'active') void syncPurchases();
+        if (state === 'active') void syncPurchases({ grantOwned: false });
       }),
     );
   }
@@ -109,7 +134,8 @@ export async function initIAP() {
     if (!connected) return;
     const products = (await iap.fetchProducts({ skus: [...PRODUCT_IDS], type: 'in-app' })) ?? [];
     usePurchases.getState().setProducts(products.filter((product) => product.type === 'in-app') as Iap.Product[]);
-    await syncPurchases();
+    // No auto-restore: previously bought items unlock only via the Restore button.
+    await syncPurchases({ grantOwned: false });
   } catch (error) {
     recordError(error, 'iap init');
   }
@@ -135,7 +161,7 @@ export async function restoreAllPurchases() {
   usePurchases.getState().setRestoring(true);
   try {
     await iap.restorePurchases();
-    const found = await syncPurchases();
+    const found = await syncPurchases({ grantOwned: true });
     logEvent('purchases_restored', { found });
     return found;
   } catch (error) {

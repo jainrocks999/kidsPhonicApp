@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 import { AppText } from '@/components/AppText';
 import { Pressy } from '@/components/Pressy';
 import { Screen } from '@/components/Screen';
-import { openStoreListing } from '@/services/review';
+import { openStoreListing, storeLink } from '@/services/review';
 import { useProgress } from '@/store/progress';
 import { usePurchases } from '@/store/purchases';
 import { useSettings } from '@/store/settings';
@@ -119,7 +119,7 @@ export default function Settings() {
               onPress={() => Linking.openURL(`mailto:${extra.supportEmail}?subject=${encodeURIComponent(`Phonics Flashcards for Kids ${version} feedback`)}`)}
             />
           )}
-          <Row icon="📤" tint={colors.green} label={t('setting_support_share')} onPress={() => Share.share({ message: t('setting_share_message') })} />
+          <Row icon="📤" tint={colors.green} label={t('setting_support_share')} onPress={() => Share.share({ message: `${t('setting_share_message')}\n${storeLink()}` })} />
           <Row
             icon="🗑️"
             tint={colors.red}
