@@ -17,6 +17,7 @@ import { AppText } from '@/components/AppText';
 import { Pressy } from '@/components/Pressy';
 import { WordPicture } from '@/components/WordPicture';
 import { play, stopVoice } from '@/services/audio';
+import { wordAudio } from '@/assets';
 import { sample, shuffle } from '@/hooks/shuffle';
 import { colors, levelColors, radius, shadow, space, unitColors, unitDark } from '@/theme';
 import { useRounds } from './useRounds';
@@ -104,7 +105,7 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
   useEffect(() => {
     setMood('idle');
     locked.current = false;
-    play(undefined, item.word);
+    play(wordAudio(item.word), item.word);
     // entrance animations move things for a moment → measure again once they settle
     const a = setTimeout(measure, 400);
     const b = setTimeout(measure, 1100);
@@ -173,7 +174,7 @@ export function FillLetter({ level, words, patterns, onFinish }: GameProps) {
       </View>
 
       <Animated.View key={item.word} entering={FadeIn.duration(300)} style={styles.pictureWrap}>
-        <Pressy onPress={() => play(undefined, item.word)} style={styles.picture}>
+        <Pressy onPress={() => play(wordAudio(item.word), item.word)} style={styles.picture}>
           <WordPicture word={item} size={layout.w(150)} />
           <View style={styles.speaker}>
             <AppText variant="heading">🔊</AppText>

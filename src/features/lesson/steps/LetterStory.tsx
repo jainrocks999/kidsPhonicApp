@@ -5,7 +5,7 @@ import { IconButton } from '@/components/IconButton';
 import { Pressy } from '@/components/Pressy';
 import { RainbowText } from '@/components/RainbowText';
 import { WordPicture } from '@/components/WordPicture';
-import { lessonAudio } from '@/assets';
+import { letterAudio, lessonAudio } from '@/assets';
 import { play, speak } from '@/services/audio';
 import { useT } from '@/i18n';
 import { colors, levelColors, levelInk, radius, shadow, space } from '@/theme';
@@ -54,13 +54,15 @@ export function LetterStory({ lessonRef, onReady }: StepProps) {
     const my = ++runId.current;
     if (word && page >= 0) {
       setReading(0);
-      await speak(`${letter} is for`, { rate: 0.85 });
+      const isFor = letterAudio.isFor(letter);
+      await (isFor != null ? play(isFor) : speak(`${letter} is for`, { rate: 0.85 }));
       if (my !== runId.current) return;
       setReading(1);
       await play(lessonAudio.vocab(lessonRef, page), word.word);
     } else {
       setReading(0);
-      await speak(`The ${letter} story`);
+      const title = letterAudio.story(letter);
+      await (title != null ? play(title) : speak(`The ${letter} story`));
     }
     if (my !== runId.current) return;
     setReading(chunks.length);

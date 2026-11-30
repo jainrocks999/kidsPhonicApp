@@ -30,7 +30,9 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
   const [part, setPart] = useState<Part>('idle');
   const [word, setWord] = useState(-1);
   const runId = useRef(0);
-  const { ms } = useVoiceTime(part === 'teacher' && speaking);
+  const stretchClip = lessonAudio.stretch(lessonRef);
+  const sentenceClip = lessonAudio.sentence(lessonRef);
+  const { ms, duration } = useVoiceTime((part === 'teacher' || (part === 'sentence' && sentenceClip != null)) && speaking);
 
   const sounds = [lesson.soundSpelling, lesson.stretchedWord].filter(Boolean);
   const sentence = lesson.sentence.split(' ').filter(Boolean);
@@ -50,11 +52,14 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
     await play(phoneme, lesson.soundSpelling);
     if (!alive()) return;
     setPart('stretch');
-    await speak(lesson.stretchedWord.replace(/-/g, '... '), { rate: 0.7 });
+    // Recorded clips when generated (scripts/generate-tts-lines.py), device TTS otherwise.
+    if (stretchClip != null) await play(stretchClip);
+    else await speak(lesson.stretchedWord.replace(/-/g, '... '), { rate: 0.7 });
     if (!alive()) return;
     setPart('sentence');
     setWord(0);
-    await speak(lesson.sentence, { rate: 0.8, onWord: (i) => setWord(wordAt(lesson.sentence, i)) });
+    if (sentenceClip != null) await play(sentenceClip);
+    else await speak(lesson.sentence, { rate: 0.8, onWord: (i) => setWord(wordAt(lesson.sentence, i)) });
     if (!alive()) return;
     setPart('idle');
     setWord(-1);
@@ -78,7 +83,12 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
 
   const letterTalks = part === 'sound' || part === 'stretch' || burst >= 0;
   const chip = part === 'sound' ? 0 : part === 'stretch' ? 1 : -1;
-  const sentenceWord = part === 'sentence' ? word : -1;
+  // A clip has no word events: move the highlight along by how far through the clip we are.
+  const clipWord =
+    sentenceClip != null && duration > 0 && ms >= 0
+      ? wordAt(lesson.sentence, Math.floor((Math.min(ms, duration) / duration) * lesson.sentence.length))
+      : word;
+  const sentenceWord = part === 'sentence' ? clipWord : -1;
 
   return (
     // Scrolls when long words / sentences don't fit (small phones, split-screen) instead of being cut off.

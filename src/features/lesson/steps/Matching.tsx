@@ -15,7 +15,7 @@ import { AppText } from '@/components/AppText';
 import { WordPicture } from '@/components/WordPicture';
 import { reportCorrect, reportWrong } from '@/services/activity';
 import { click, play, playSfx, tryAgain } from '@/services/audio';
-import { sfx } from '@/assets';
+import { sfx, wordAudio } from '@/assets';
 import { shuffle } from '@/hooks/shuffle';
 import { colors, fonts, radius, shadow, space, unitColors, unitDark } from '@/theme';
 import type { Word } from '@/data/types';
@@ -114,7 +114,7 @@ export function MatchPairs({
     if (w === wordOf(word)) {
       reportCorrect();
       playSfx(sfx.correct);
-      play(undefined, w);
+      play(wordAudio(w), w);
       setMatched(new Set(matched).add(w));
     } else {
       reportWrong();
@@ -129,7 +129,7 @@ export function MatchPairs({
     if (!hit || matched.has(wordOf(hit))) return;
     click();
     // kids who can't read yet hear what they picked up
-    play(undefined, wordOf(hit));
+    play(wordAudio(wordOf(hit)), wordOf(hit));
     setDrag({ from: hit, start: p, to: p });
   };
 

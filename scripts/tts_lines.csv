@@ -1,0 +1,297 @@
+id,group,path,text
+L1U01_A_apple/stretch,sound,audio/level_1/unit_01/L1U01_A_apple/03_stretch.mp3,file:audio/phonemes/a.mp3 | file:audio/phonemes/a.mp3 | file:audio/level_1/unit_01/L1U01_A_apple/vocab/01_apple.mp3
+L1U01_A_apple/sentence,sound,audio/level_1/unit_01/L1U01_A_apple/04_sentence.mp3,An apple and an ant.
+L1U01_B_bear/stretch,sound,audio/level_1/unit_01/L1U01_B_bear/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/onsets/b.mp3 | file:audio/level_1/unit_01/L1U01_B_bear/vocab/01_bear.mp3
+L1U01_B_bear/sentence,sound,audio/level_1/unit_01/L1U01_B_bear/04_sentence.mp3,A bear in a bed.
+L1U01_C_cat/stretch,sound,audio/level_1/unit_01/L1U01_C_cat/03_stretch.mp3,file:audio/onsets/c.mp3 | file:audio/onsets/c.mp3 | file:audio/level_1/unit_01/L1U01_C_cat/vocab/01_cat.mp3
+L1U01_C_cat/sentence,sound,audio/level_1/unit_01/L1U01_C_cat/04_sentence.mp3,A cat by a cup.
+L1U02_D_dog/stretch,sound,audio/level_1/unit_02/L1U02_D_dog/03_stretch.mp3,file:audio/onsets/d.mp3 | file:audio/onsets/d.mp3 | file:audio/level_1/unit_02/L1U02_D_dog/vocab/01_dog.mp3
+L1U02_D_dog/sentence,sound,audio/level_1/unit_02/L1U02_D_dog/04_sentence.mp3,A dog and a duck.
+L1U02_E_egg/stretch,sound,audio/level_1/unit_02/L1U02_E_egg/03_stretch.mp3,file:audio/phonemes/e.mp3 | file:audio/phonemes/e.mp3 | file:audio/level_1/unit_02/L1U02_E_egg/vocab/01_egg.mp3
+L1U02_E_egg/sentence,sound,audio/level_1/unit_02/L1U02_E_egg/04_sentence.mp3,An egg and an elephant.
+L1U02_F_fish/stretch,sound,audio/level_1/unit_02/L1U02_F_fish/03_stretch.mp3,file:audio/onsets/f.mp3 | file:audio/onsets/f.mp3 | file:audio/level_1/unit_02/L1U02_F_fish/vocab/01_fish.mp3
+L1U02_F_fish/sentence,sound,audio/level_1/unit_02/L1U02_F_fish/04_sentence.mp3,A fish on a farm.
+L1U03_G_gorilla/stretch,sound,audio/level_1/unit_03/L1U03_G_gorilla/03_stretch.mp3,file:audio/onsets/g.mp3 | file:audio/onsets/g.mp3 | file:audio/level_1/unit_03/L1U03_G_gorilla/vocab/01_gorilla.mp3
+L1U03_G_gorilla/sentence,sound,audio/level_1/unit_03/L1U03_G_gorilla/04_sentence.mp3,A goat and a girl.
+L1U03_H_horse/stretch,sound,audio/level_1/unit_03/L1U03_H_horse/03_stretch.mp3,file:audio/onsets/h.mp3 | file:audio/onsets/h.mp3 | file:audio/level_1/unit_03/L1U03_H_horse/vocab/01_horse.mp3
+L1U03_H_horse/sentence,sound,audio/level_1/unit_03/L1U03_H_horse/04_sentence.mp3,A horse in a house.
+L1U03_I_insect/stretch,sound,audio/level_1/unit_03/L1U03_I_insect/03_stretch.mp3,file:audio/phonemes/i.mp3 | file:audio/phonemes/i.mp3 | file:audio/level_1/unit_03/L1U03_I_insect/vocab/01_insect.mp3
+L1U03_I_insect/sentence,sound,audio/level_1/unit_03/L1U03_I_insect/04_sentence.mp3,An insect in an igloo.
+L1U04_J_jet/stretch,sound,audio/level_1/unit_04/L1U04_J_jet/03_stretch.mp3,file:audio/onsets/j.mp3 | file:audio/onsets/j.mp3 | file:audio/level_1/unit_04/L1U04_J_jet/vocab/01_jet.mp3
+L1U04_J_jet/sentence,sound,audio/level_1/unit_04/L1U04_J_jet/04_sentence.mp3,A jet and a jacket.
+L1U04_K_kangaroo/stretch,sound,audio/level_1/unit_04/L1U04_K_kangaroo/03_stretch.mp3,file:audio/onsets/k.mp3 | file:audio/onsets/k.mp3 | file:audio/level_1/unit_04/L1U04_K_kangaroo/vocab/01_kangaroo.mp3
+L1U04_K_kangaroo/sentence,sound,audio/level_1/unit_04/L1U04_K_kangaroo/04_sentence.mp3,A king with a kite.
+L1U04_L_lion/stretch,sound,audio/level_1/unit_04/L1U04_L_lion/03_stretch.mp3,file:audio/onsets/l.mp3 | file:audio/onsets/l.mp3 | file:audio/level_1/unit_04/L1U04_L_lion/vocab/01_lion.mp3
+L1U04_L_lion/sentence,sound,audio/level_1/unit_04/L1U04_L_lion/04_sentence.mp3,A lion and a leaf.
+L1U05_M_monkey/stretch,sound,audio/level_1/unit_05/L1U05_M_monkey/03_stretch.mp3,file:audio/onsets/m.mp3 | file:audio/onsets/m.mp3 | file:audio/level_1/unit_05/L1U05_M_monkey/vocab/01_monkey.mp3
+L1U05_M_monkey/sentence,sound,audio/level_1/unit_05/L1U05_M_monkey/04_sentence.mp3,A monkey drinks milk.
+L1U05_N_nut/stretch,sound,audio/level_1/unit_05/L1U05_N_nut/03_stretch.mp3,file:audio/onsets/n.mp3 | file:audio/onsets/n.mp3 | file:audio/level_1/unit_05/L1U05_N_nut/vocab/01_nut.mp3
+L1U05_N_nut/sentence,sound,audio/level_1/unit_05/L1U05_N_nut/04_sentence.mp3,A nut in a nest.
+L1U05_O_octopus/stretch,sound,audio/level_1/unit_05/L1U05_O_octopus/03_stretch.mp3,file:audio/phonemes/o.mp3 | file:audio/phonemes/o.mp3 | file:audio/level_1/unit_05/L1U05_O_octopus/vocab/01_octopus.mp3
+L1U05_O_octopus/sentence,sound,audio/level_1/unit_05/L1U05_O_octopus/04_sentence.mp3,An octopus and an ox.
+L1U06_P_peach/stretch,sound,audio/level_1/unit_06/L1U06_P_peach/03_stretch.mp3,file:audio/onsets/p.mp3 | file:audio/onsets/p.mp3 | file:audio/level_1/unit_06/L1U06_P_peach/vocab/01_peach.mp3
+L1U06_P_peach/sentence,sound,audio/level_1/unit_06/L1U06_P_peach/04_sentence.mp3,A panda eats a peach.
+L1U06_Q_queen/stretch,sound,audio/level_1/unit_06/L1U06_Q_queen/03_stretch.mp3,file:audio/phonemes/q.mp3 | file:audio/phonemes/q.mp3 | file:audio/level_1/unit_06/L1U06_Q_queen/vocab/01_queen.mp3
+L1U06_Q_queen/sentence,sound,audio/level_1/unit_06/L1U06_Q_queen/04_sentence.mp3,The queen asks a question.
+L1U06_R_rabbit/stretch,sound,audio/level_1/unit_06/L1U06_R_rabbit/03_stretch.mp3,file:audio/onsets/r.mp3 | file:audio/onsets/r.mp3 | file:audio/level_1/unit_06/L1U06_R_rabbit/vocab/01_rabbit.mp3
+L1U06_R_rabbit/sentence,sound,audio/level_1/unit_06/L1U06_R_rabbit/04_sentence.mp3,A rabbit and a rose.
+L1U07_S_seal/stretch,sound,audio/level_1/unit_07/L1U07_S_seal/03_stretch.mp3,file:audio/onsets/s.mp3 | file:audio/onsets/s.mp3 | file:audio/level_1/unit_07/L1U07_S_seal/vocab/01_seal.mp3
+L1U07_S_seal/sentence,sound,audio/level_1/unit_07/L1U07_S_seal/04_sentence.mp3,A seal in the sun.
+L1U07_T_turtle/stretch,sound,audio/level_1/unit_07/L1U07_T_turtle/03_stretch.mp3,file:audio/onsets/t.mp3 | file:audio/onsets/t.mp3 | file:audio/level_1/unit_07/L1U07_T_turtle/vocab/01_turtle.mp3
+L1U07_T_turtle/sentence,sound,audio/level_1/unit_07/L1U07_T_turtle/04_sentence.mp3,A tiger and a turtle.
+L1U07_U_umbrella/stretch,sound,audio/level_1/unit_07/L1U07_U_umbrella/03_stretch.mp3,file:audio/phonemes/u.mp3 | file:audio/phonemes/u.mp3 | file:audio/level_1/unit_07/L1U07_U_umbrella/vocab/01_umbrella.mp3
+L1U07_U_umbrella/sentence,sound,audio/level_1/unit_07/L1U07_U_umbrella/04_sentence.mp3,An umbrella up high.
+L1U07_V_van/stretch,sound,audio/level_1/unit_07/L1U07_V_van/03_stretch.mp3,file:audio/phonemes/v.mp3 | file:audio/phonemes/v.mp3 | file:audio/level_1/unit_07/L1U07_V_van/vocab/01_van.mp3
+L1U07_V_van/sentence,sound,audio/level_1/unit_07/L1U07_V_van/04_sentence.mp3,A vet in a van.
+L1U08_W_wolf/stretch,sound,audio/level_1/unit_08/L1U08_W_wolf/03_stretch.mp3,file:audio/onsets/w.mp3 | file:audio/onsets/w.mp3 | file:audio/level_1/unit_08/L1U08_W_wolf/vocab/01_wolf.mp3
+L1U08_W_wolf/sentence,sound,audio/level_1/unit_08/L1U08_W_wolf/04_sentence.mp3,A wolf in the water.
+L1U08_X_fox/stretch,sound,audio/level_1/unit_08/L1U08_X_fox/03_stretch.mp3,file:audio/phonemes/x.mp3 | file:audio/phonemes/x.mp3 | file:audio/level_1/unit_08/L1U08_X_fox/vocab/01_fox.mp3
+L1U08_X_fox/sentence,sound,audio/level_1/unit_08/L1U08_X_fox/04_sentence.mp3,A fox in a box.
+L1U08_Y_yo_yo/stretch,sound,audio/level_1/unit_08/L1U08_Y_yo_yo/03_stretch.mp3,file:audio/onsets/y.mp3 | file:audio/onsets/y.mp3 | file:audio/level_1/unit_08/L1U08_Y_yo_yo/vocab/01_yo_yo.mp3
+L1U08_Y_yo_yo/sentence,sound,audio/level_1/unit_08/L1U08_Y_yo_yo/04_sentence.mp3,A yak with a yo-yo.
+L1U08_Z_zipper/stretch,sound,audio/level_1/unit_08/L1U08_Z_zipper/03_stretch.mp3,file:audio/onsets/z.mp3 | file:audio/onsets/z.mp3 | file:audio/level_1/unit_08/L1U08_Z_zipper/vocab/01_zipper.mp3
+L1U08_Z_zipper/sentence,sound,audio/level_1/unit_08/L1U08_Z_zipper/04_sentence.mp3,A zebra at the zoo.
+L2U01_SHORT-A_cat/stretch,sound,audio/level_2/unit_01/L2U01_SHORT-A_cat/03_stretch.mp3,file:audio/onsets/k.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/t.mp3
+L2U01_SHORT-A_cat/sentence,sound,audio/level_2/unit_01/L2U01_SHORT-A_cat/04_sentence.mp3,A cat and an ant.
+L2U01_SHORT-A-AM_ram/stretch,sound,audio/level_2/unit_01/L2U01_SHORT-A-AM_ram/03_stretch.mp3,file:audio/onsets/r.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/m.mp3
+L2U01_SHORT-A-AM_ram/sentence,sound,audio/level_2/unit_01/L2U01_SHORT-A-AM_ram/04_sentence.mp3,A ram and some jam.
+L2U01_SHORT-A-AN_fan/stretch,sound,audio/level_2/unit_01/L2U01_SHORT-A-AN_fan/03_stretch.mp3,file:audio/onsets/f.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/n.mp3
+L2U01_SHORT-A-AN_fan/sentence,sound,audio/level_2/unit_01/L2U01_SHORT-A-AN_fan/04_sentence.mp3,A man and a fan.
+L2U02_SHORT-A-AD-AG_dad/stretch,sound,audio/level_2/unit_02/L2U02_SHORT-A-AD-AG_dad/03_stretch.mp3,file:audio/onsets/d.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/d.mp3
+L2U02_SHORT-A-AD-AG_dad/sentence,sound,audio/level_2/unit_02/L2U02_SHORT-A-AD-AG_dad/04_sentence.mp3,Dad has a bag.
+L2U02_SHORT-A-AP_cap/stretch,sound,audio/level_2/unit_02/L2U02_SHORT-A-AP_cap/03_stretch.mp3,file:audio/onsets/k.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/p.mp3
+L2U02_SHORT-A-AP_cap/sentence,sound,audio/level_2/unit_02/L2U02_SHORT-A-AP_cap/04_sentence.mp3,A cap on a map.
+L2U02_SHORT-A-AT_bat/stretch,sound,audio/level_2/unit_02/L2U02_SHORT-A-AT_bat/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/t.mp3
+L2U02_SHORT-A-AT_bat/sentence,sound,audio/level_2/unit_02/L2U02_SHORT-A-AT_bat/04_sentence.mp3,A bat on a mat.
+L2U03_SHORT-E_web/stretch,sound,audio/level_2/unit_03/L2U03_SHORT-E_web/03_stretch.mp3,file:audio/onsets/w.mp3 | file:audio/phonemes/e.mp3 | file:audio/onsets/b.mp3
+L2U03_SHORT-E_web/sentence,sound,audio/level_2/unit_03/L2U03_SHORT-E_web/04_sentence.mp3,Ten eggs on a web.
+L2U03_SHORT-E-ET_jet/stretch,sound,audio/level_2/unit_03/L2U03_SHORT-E-ET_jet/03_stretch.mp3,file:audio/onsets/j.mp3 | file:audio/phonemes/e.mp3 | file:audio/onsets/t.mp3
+L2U03_SHORT-E-ET_jet/sentence,sound,audio/level_2/unit_03/L2U03_SHORT-E-ET_jet/04_sentence.mp3,A wet pet jet.
+L2U03_SHORT-E-EN-ED_hen/stretch,sound,audio/level_2/unit_03/L2U03_SHORT-E-EN-ED_hen/03_stretch.mp3,file:audio/onsets/h.mp3 | file:audio/phonemes/e.mp3 | file:audio/onsets/n.mp3
+L2U03_SHORT-E-EN-ED_hen/sentence,sound,audio/level_2/unit_03/L2U03_SHORT-E-EN-ED_hen/04_sentence.mp3,A red hen on a bed.
+L2U04_SHORT-I_hip/stretch,sound,audio/level_2/unit_04/L2U04_SHORT-I_hip/03_stretch.mp3,file:audio/onsets/h.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/p.mp3
+L2U04_SHORT-I_hip/sentence,sound,audio/level_2/unit_04/L2U04_SHORT-I_hip/04_sentence.mp3,Ink on the hip.
+L2U04_SHORT-I-IP_lip/stretch,sound,audio/level_2/unit_04/L2U04_SHORT-I-IP_lip/03_stretch.mp3,file:audio/onsets/l.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/p.mp3
+L2U04_SHORT-I-IP_lip/sentence,sound,audio/level_2/unit_04/L2U04_SHORT-I-IP_lip/04_sentence.mp3,A sip on the lip.
+L2U04_SHORT-I-IB-ID_bib/stretch,sound,audio/level_2/unit_04/L2U04_SHORT-I-IB-ID_bib/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/b.mp3
+L2U04_SHORT-I-IB-ID_bib/sentence,sound,audio/level_2/unit_04/L2U04_SHORT-I-IB-ID_bib/04_sentence.mp3,A kid with a lid.
+L2U05_SHORT-I-IN_pin/stretch,sound,audio/level_2/unit_05/L2U05_SHORT-I-IN_pin/03_stretch.mp3,file:audio/onsets/p.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/n.mp3
+L2U05_SHORT-I-IN_pin/sentence,sound,audio/level_2/unit_05/L2U05_SHORT-I-IN_pin/04_sentence.mp3,A pin in the bin.
+L2U05_SHORT-I-IG_fig/stretch,sound,audio/level_2/unit_05/L2U05_SHORT-I-IG_fig/03_stretch.mp3,file:audio/onsets/f.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/g.mp3
+L2U05_SHORT-I-IG_fig/sentence,sound,audio/level_2/unit_05/L2U05_SHORT-I-IG_fig/04_sentence.mp3,A big fig.
+L2U05_SHORT-I-IT-IX_pit/stretch,sound,audio/level_2/unit_05/L2U05_SHORT-I-IT-IX_pit/03_stretch.mp3,file:audio/onsets/p.mp3 | file:audio/phonemes/i.mp3 | file:audio/onsets/t.mp3
+L2U05_SHORT-I-IT-IX_pit/sentence,sound,audio/level_2/unit_05/L2U05_SHORT-I-IT-IX_pit/04_sentence.mp3,Six hit the pit.
+L2U06_SHORT-O_fox/stretch,sound,audio/level_2/unit_06/L2U06_SHORT-O_fox/03_stretch.mp3,file:audio/onsets/f.mp3 | file:audio/phonemes/o.mp3 | file:audio/phonemes/x.mp3
+L2U06_SHORT-O_fox/sentence,sound,audio/level_2/unit_06/L2U06_SHORT-O_fox/04_sentence.mp3,A fox on a log.
+L2U06_SHORT-O-OT_pot/stretch,sound,audio/level_2/unit_06/L2U06_SHORT-O-OT_pot/03_stretch.mp3,file:audio/onsets/p.mp3 | file:audio/phonemes/o.mp3 | file:audio/onsets/t.mp3
+L2U06_SHORT-O-OT_pot/sentence,sound,audio/level_2/unit_06/L2U06_SHORT-O-OT_pot/04_sentence.mp3,A hot pot.
+L2U06_SHORT-O-OP_top/stretch,sound,audio/level_2/unit_06/L2U06_SHORT-O-OP_top/03_stretch.mp3,file:audio/onsets/t.mp3 | file:audio/phonemes/o.mp3 | file:audio/onsets/p.mp3
+L2U06_SHORT-O-OP_top/sentence,sound,audio/level_2/unit_06/L2U06_SHORT-O-OP_top/04_sentence.mp3,A top hops.
+L2U07_SHORT-U_sun/stretch,sound,audio/level_2/unit_07/L2U07_SHORT-U_sun/03_stretch.mp3,file:audio/onsets/s.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/n.mp3
+L2U07_SHORT-U_sun/sentence,sound,audio/level_2/unit_07/L2U07_SHORT-U_sun/04_sentence.mp3,Sun is up.
+L2U07_SHORT-U-UG_bug/stretch,sound,audio/level_2/unit_07/L2U07_SHORT-U-UG_bug/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/g.mp3
+L2U07_SHORT-U-UG_bug/sentence,sound,audio/level_2/unit_07/L2U07_SHORT-U-UG_bug/04_sentence.mp3,A bug on the rug.
+L2U07_SHORT-U-UD-UP_bud/stretch,sound,audio/level_2/unit_07/L2U07_SHORT-U-UD-UP_bud/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/d.mp3
+L2U07_SHORT-U-UD-UP_bud/sentence,sound,audio/level_2/unit_07/L2U07_SHORT-U-UD-UP_bud/04_sentence.mp3,A pup in the mud.
+L2U08_SHORT-U-UT_nut/stretch,sound,audio/level_2/unit_08/L2U08_SHORT-U-UT_nut/03_stretch.mp3,file:audio/onsets/n.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/t.mp3
+L2U08_SHORT-U-UT_nut/sentence,sound,audio/level_2/unit_08/L2U08_SHORT-U-UT_nut/04_sentence.mp3,A nut in a hut.
+L2U08_SHORT-U-UB-UM_cub/stretch,sound,audio/level_2/unit_08/L2U08_SHORT-U-UB-UM_cub/03_stretch.mp3,file:audio/onsets/k.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/b.mp3
+L2U08_SHORT-U-UB-UM_cub/sentence,sound,audio/level_2/unit_08/L2U08_SHORT-U-UB-UM_cub/04_sentence.mp3,A cub in a tub.
+L2U08_SHORT-U-UN_bun/stretch,sound,audio/level_2/unit_08/L2U08_SHORT-U-UN_bun/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/u.mp3 | file:audio/onsets/n.mp3
+L2U08_SHORT-U-UN_bun/sentence,sound,audio/level_2/unit_08/L2U08_SHORT-U-UN_bun/04_sentence.mp3,Run in the sun.
+L3U01_A_E_tape/stretch,sound,audio/level_3/unit_01/L3U01_A_E_tape/03_stretch.mp3,file:audio/onsets/t.mp3 | file:audio/rimes/ay.mp3 | file:audio/onsets/p.mp3
+L3U01_A_E_tape/sentence,sound,audio/level_3/unit_01/L3U01_A_E_tape/04_sentence.mp3,A cape and a cane.
+L3U01_A_E-AME-AKE_game/stretch,sound,audio/level_3/unit_01/L3U01_A_E-AME-AKE_game/03_stretch.mp3,file:audio/onsets/g.mp3 | file:audio/rimes/ay.mp3 | file:audio/onsets/m.mp3
+L3U01_A_E-AME-AKE_game/sentence,sound,audio/level_3/unit_01/L3U01_A_E-AME-AKE_game/04_sentence.mp3,My name is on the cake.
+L3U01_A_E-ATE-AVE_gate/stretch,sound,audio/level_3/unit_01/L3U01_A_E-ATE-AVE_gate/03_stretch.mp3,file:audio/onsets/g.mp3 | file:audio/rimes/ay.mp3 | file:audio/onsets/t.mp3
+L3U01_A_E-ATE-AVE_gate/sentence,sound,audio/level_3/unit_01/L3U01_A_E-ATE-AVE_gate/04_sentence.mp3,A wave by the gate.
+L3U02_I_E_kite/stretch,sound,audio/level_3/unit_02/L3U02_I_E_kite/03_stretch.mp3,file:audio/onsets/k.mp3 | eye | file:audio/onsets/t.mp3
+L3U02_I_E_kite/sentence,sound,audio/level_3/unit_02/L3U02_I_E_kite/04_sentence.mp3,A fine kite.
+L3U02_I_E-IME-IKE_lime/stretch,sound,audio/level_3/unit_02/L3U02_I_E-IME-IKE_lime/03_stretch.mp3,file:audio/onsets/l.mp3 | eye | file:audio/onsets/m.mp3
+L3U02_I_E-IME-IKE_lime/sentence,sound,audio/level_3/unit_02/L3U02_I_E-IME-IKE_lime/04_sentence.mp3,Time for a bike hike.
+L3U02_I_E-IVE-INE_five/stretch,sound,audio/level_3/unit_02/L3U02_I_E-IVE-INE_five/03_stretch.mp3,file:audio/onsets/f.mp3 | eye | file:audio/phonemes/v.mp3
+L3U02_I_E-IVE-INE_five/sentence,sound,audio/level_3/unit_02/L3U02_I_E-IVE-INE_five/04_sentence.mp3,Five and nine in a line.
+L3U03_O_E_home/stretch,sound,audio/level_3/unit_03/L3U03_O_E_home/03_stretch.mp3,file:audio/onsets/h.mp3 | oh | file:audio/onsets/m.mp3
+L3U03_O_E_home/sentence,sound,audio/level_3/unit_03/L3U03_O_E_home/04_sentence.mp3,A bone at home.
+L3U03_U_E-1_cube/stretch,sound,audio/level_3/unit_03/L3U03_U_E-1_cube/03_stretch.mp3,file:audio/onsets/k.mp3 | yoo | file:audio/onsets/b.mp3
+L3U03_U_E-1_cube/sentence,sound,audio/level_3/unit_03/L3U03_U_E-1_cube/04_sentence.mp3,A cute cube and mule.
+L3U03_U_E-2_tube/stretch,sound,audio/level_3/unit_03/L3U03_U_E-2_tube/03_stretch.mp3,file:audio/onsets/t.mp3 | yoo | file:audio/onsets/b.mp3
+L3U03_U_E-2_tube/sentence,sound,audio/level_3/unit_03/L3U03_U_E-2_tube/04_sentence.mp3,A tune in June.
+L3U04_AI_rain/stretch,sound,audio/level_3/unit_04/L3U04_AI_rain/03_stretch.mp3,file:audio/onsets/r.mp3 | file:audio/rimes/ay.mp3 | file:audio/onsets/n.mp3
+L3U04_AI_rain/sentence,sound,audio/level_3/unit_04/L3U04_AI_rain/04_sentence.mp3,Wait in the rain.
+L3U04_AY_bay/stretch,sound,audio/level_3/unit_04/L3U04_AY_bay/03_stretch.mp3,file:audio/onsets/d.mp3 | file:audio/rimes/ay.mp3
+L3U04_AY_bay/sentence,sound,audio/level_3/unit_04/L3U04_AY_bay/04_sentence.mp3,Say it all day.
+L3U04_AI-AY_sail/stretch,sound,audio/level_3/unit_04/L3U04_AI-AY_sail/03_stretch.mp3,file:audio/onsets/s.mp3 | file:audio/rimes/ay.mp3 | file:audio/onsets/l.mp3
+L3U04_AI-AY_sail/sentence,sound,audio/level_3/unit_04/L3U04_AI-AY_sail/04_sentence.mp3,Mail and hay in May.
+L3U05_EE_bee/stretch,sound,audio/level_3/unit_05/L3U05_EE_bee/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/rimes/ee.mp3
+L3U05_EE_bee/sentence,sound,audio/level_3/unit_05/L3U05_EE_bee/04_sentence.mp3,A bee on the jeep.
+L3U05_EA_leaf/stretch,sound,audio/level_3/unit_05/L3U05_EA_leaf/03_stretch.mp3,file:audio/onsets/l.mp3 | file:audio/rimes/ee.mp3 | file:audio/onsets/f.mp3
+L3U05_EA_leaf/sentence,sound,audio/level_3/unit_05/L3U05_EA_leaf/04_sentence.mp3,Eat meat by the sea.
+L3U05_Y-EY_candy/stretch,sound,audio/level_3/unit_05/L3U05_Y-EY_candy/03_stretch.mp3,file:audio/onsets/k.mp3 | file:audio/rimes/ee.mp3
+L3U05_Y-EY_candy/sentence,sound,audio/level_3/unit_05/L3U05_Y-EY_candy/04_sentence.mp3,Happy with candy and money.
+L3U06_IGH_light/stretch,sound,audio/level_3/unit_06/L3U06_IGH_light/03_stretch.mp3,file:audio/onsets/l.mp3 | eye | file:audio/onsets/t.mp3
+L3U06_IGH_light/sentence,sound,audio/level_3/unit_06/L3U06_IGH_light/04_sentence.mp3,A high light at night.
+L3U06_IE_pie/stretch,sound,audio/level_3/unit_06/L3U06_IE_pie/03_stretch.mp3,file:audio/onsets/p.mp3 | eye
+L3U06_IE_pie/sentence,sound,audio/level_3/unit_06/L3U06_IE_pie/04_sentence.mp3,A pie and a tie.
+L3U06_Y_spy/stretch,sound,audio/level_3/unit_06/L3U06_Y_spy/03_stretch.mp3,file:audio/rimes/sk.mp3 | eye
+L3U06_Y_spy/sentence,sound,audio/level_3/unit_06/L3U06_Y_spy/04_sentence.mp3,My spy in the sky.
+L3U07_OA_boat/stretch,sound,audio/level_3/unit_07/L3U07_OA_boat/03_stretch.mp3,file:audio/onsets/b.mp3 | oh | file:audio/onsets/t.mp3
+L3U07_OA_boat/sentence,sound,audio/level_3/unit_07/L3U07_OA_boat/04_sentence.mp3,A coat on a boat.
+L3U07_OW_bow/stretch,sound,audio/level_3/unit_07/L3U07_OW_bow/03_stretch.mp3,file:audio/onsets/b.mp3 | oh
+L3U07_OW_bow/sentence,sound,audio/level_3/unit_07/L3U07_OW_bow/04_sentence.mp3,A yellow pillow and bow.
+L3U07_OA-OW_goat/stretch,sound,audio/level_3/unit_07/L3U07_OA-OW_goat/03_stretch.mp3,file:audio/onsets/g.mp3 | oh | file:audio/onsets/t.mp3
+L3U07_OA-OW_goat/sentence,sound,audio/level_3/unit_07/L3U07_OA-OW_goat/04_sentence.mp3,A goat at the window.
+L3U08_UE_blue/stretch,sound,audio/level_3/unit_08/L3U08_UE_blue/03_stretch.mp3,file:audio/rimes/bl.mp3 | yoo
+L3U08_UE_blue/sentence,sound,audio/level_3/unit_08/L3U08_UE_blue/04_sentence.mp3,Blue glue on Tuesday.
+L3U08_UI-EW_fruit/stretch,sound,audio/level_3/unit_08/L3U08_UI-EW_fruit/03_stretch.mp3,file:audio/rimes/fr.mp3 | yoo | file:audio/onsets/t.mp3
+L3U08_UI-EW_fruit/sentence,sound,audio/level_3/unit_08/L3U08_UI-EW_fruit/04_sentence.mp3,New fruit with dew.
+L3U08_OO_moon/stretch,sound,audio/level_3/unit_08/L3U08_OO_moon/03_stretch.mp3,file:audio/onsets/m.mp3 | file:audio/rimes/oo.mp3 | file:audio/onsets/n.mp3
+L3U08_OO_moon/sentence,sound,audio/level_3/unit_08/L3U08_OO_moon/04_sentence.mp3,Food at the zoo.
+L4U01_BL-CL_black/stretch,sound,audio/level_4/unit_01/L4U01_BL-CL_black/03_stretch.mp3,file:audio/rimes/bl.mp3 | ack
+L4U01_BL-CL_black/sentence,sound,audio/level_4/unit_01/L4U01_BL-CL_black/04_sentence.mp3,A black clock.
+L4U01_BR-CR_broom/stretch,sound,audio/level_4/unit_01/L4U01_BR-CR_broom/03_stretch.mp3,file:audio/rimes/br.mp3 | oom
+L4U01_BR-CR_broom/sentence,sound,audio/level_4/unit_01/L4U01_BR-CR_broom/04_sentence.mp3,A crab with a broom.
+L4U01_FL-GL_fly/stretch,sound,audio/level_4/unit_01/L4U01_FL-GL_fly/03_stretch.mp3,file:audio/rimes/fl.mp3 | file:audio/onsets/y.mp3
+L4U01_FL-GL_fly/sentence,sound,audio/level_4/unit_01/L4U01_FL-GL_fly/04_sentence.mp3,A fly on the glass.
+L4U02_FR-GR_frog/stretch,sound,audio/level_4/unit_02/L4U02_FR-GR_frog/03_stretch.mp3,file:audio/rimes/fr.mp3 | og
+L4U02_FR-GR_frog/sentence,sound,audio/level_4/unit_02/L4U02_FR-GR_frog/04_sentence.mp3,A green frog on Friday.
+L4U02_PL-SL_plate/stretch,sound,audio/level_4/unit_02/L4U02_PL-SL_plate/03_stretch.mp3,file:audio/rimes/pl.mp3 | file:audio/rimes/ay.mp3
+L4U02_PL-SL_plate/sentence,sound,audio/level_4/unit_02/L4U02_PL-SL_plate/04_sentence.mp3,Play on the slide.
+L4U02_DR-TR_drum/stretch,sound,audio/level_4/unit_02/L4U02_DR-TR_drum/03_stretch.mp3,file:audio/rimes/dr.mp3 | file:audio/rimes/um.mp3
+L4U02_DR-TR_drum/sentence,sound,audio/level_4/unit_02/L4U02_DR-TR_drum/04_sentence.mp3,A truck and a tree.
+L4U03_SM-SN_smile/stretch,sound,audio/level_4/unit_03/L4U03_SM-SN_smile/03_stretch.mp3,file:audio/rimes/sm.mp3 | ile
+L4U03_SM-SN_smile/sentence,sound,audio/level_4/unit_03/L4U03_SM-SN_smile/04_sentence.mp3,A snake in the snow.
+L4U03_SP-SW_spoon/stretch,sound,audio/level_4/unit_03/L4U03_SP-SW_spoon/03_stretch.mp3,file:audio/rimes/sp.mp3 | oon
+L4U03_SP-SW_spoon/sentence,sound,audio/level_4/unit_03/L4U03_SP-SW_spoon/04_sentence.mp3,Swim with a spoon.
+L4U03_ST_stop/stretch,sound,audio/level_4/unit_03/L4U03_ST_stop/03_stretch.mp3,file:audio/rimes/st.mp3 | file:audio/rimes/op.mp3
+L4U03_ST_stop/sentence,sound,audio/level_4/unit_03/L4U03_ST_stop/04_sentence.mp3,A fast stamp.
+L4U04_SH_shell/stretch,sound,audio/level_4/unit_04/L4U04_SH_shell/03_stretch.mp3,file:audio/rimes/sh.mp3 | ell
+L4U04_SH_shell/sentence,sound,audio/level_4/unit_04/L4U04_SH_shell/04_sentence.mp3,A shell on the ship.
+L4U04_CH-TCH_chick/stretch,sound,audio/level_4/unit_04/L4U04_CH-TCH_chick/03_stretch.mp3,file:audio/rimes/ch.mp3 | ick
+L4U04_CH-TCH_chick/sentence,sound,audio/level_4/unit_04/L4U04_CH-TCH_chick/04_sentence.mp3,A chick has lunch.
+L4U04_PH-WH_phone/stretch,sound,audio/level_4/unit_04/L4U04_PH-WH_phone/03_stretch.mp3,file:audio/rimes/ph.mp3 | one
+L4U04_PH-WH_phone/sentence,sound,audio/level_4/unit_04/L4U04_PH-WH_phone/04_sentence.mp3,A white whale on the phone.
+L4U05_TH-1_this/stretch,sound,audio/level_4/unit_05/L4U05_TH-1_this/03_stretch.mp3,file:audio/rimes/th.mp3 | is
+L4U05_TH-1_this/sentence,sound,audio/level_4/unit_05/L4U05_TH-1_this/04_sentence.mp3,This is mother and father.
+L4U05_TH-2_three/stretch,sound,audio/level_4/unit_05/L4U05_TH-2_three/03_stretch.mp3,file:audio/rimes/th.mp3 | ree
+L4U05_TH-2_three/sentence,sound,audio/level_4/unit_05/L4U05_TH-2_three/04_sentence.mp3,Three teeth in the bath.
+L4U05_CK-QU_duck/stretch,sound,audio/level_4/unit_05/L4U05_CK-QU_duck/03_stretch.mp3,file:audio/onsets/d.mp3 | uh | file:audio/rimes/ck.mp3
+L4U05_CK-QU_duck/sentence,sound,audio/level_4/unit_05/L4U05_CK-QU_duck/04_sentence.mp3,A duck and a queen.
+L4U06_NG-NK_king/stretch,sound,audio/level_4/unit_06/L4U06_NG-NK_king/03_stretch.mp3,ki | file:audio/rimes/ng.mp3
+L4U06_NG-NK_king/sentence,sound,audio/level_4/unit_06/L4U06_NG-NK_king/04_sentence.mp3,A pink king at the bank.
+L4U06_ND-NT_wind/stretch,sound,audio/level_4/unit_06/L4U06_ND-NT_wind/03_stretch.mp3,file:audio/onsets/w.mp3 | file:audio/phonemes/i.mp3 | file:audio/rimes/nd.mp3
+L4U06_ND-NT_wind/sentence,sound,audio/level_4/unit_06/L4U06_ND-NT_wind/04_sentence.mp3,Paint the tent.
+L4U06_LT-MP_belt/stretch,sound,audio/level_4/unit_06/L4U06_LT-MP_belt/03_stretch.mp3,file:audio/onsets/b.mp3 | file:audio/phonemes/e.mp3 | file:audio/rimes/lt.mp3
+L4U06_LT-MP_belt/sentence,sound,audio/level_4/unit_06/L4U06_LT-MP_belt/04_sentence.mp3,A lamp at camp.
+L4U07_SK-SC_skunk/stretch,sound,audio/level_4/unit_07/L4U07_SK-SC_skunk/03_stretch.mp3,file:audio/rimes/sk.mp3 | unk
+L4U07_SK-SC_skunk/sentence,sound,audio/level_4/unit_07/L4U07_SK-SC_skunk/04_sentence.mp3,A scale at school.
+L4U07_SPR-STR_spray/stretch,sound,audio/level_4/unit_07/L4U07_SPR-STR_spray/03_stretch.mp3,file:audio/rimes/spr.mp3 | file:audio/rimes/ay.mp3
+L4U07_SPR-STR_spray/sentence,sound,audio/level_4/unit_07/L4U07_SPR-STR_spray/04_sentence.mp3,A strong string in spring.
+L4U07_SPL-SQU_splash/stretch,sound,audio/level_4/unit_07/L4U07_SPL-SQU_splash/03_stretch.mp3,file:audio/rimes/spl.mp3 | ash
+L4U07_SPL-SQU_splash/sentence,sound,audio/level_4/unit_07/L4U07_SPL-SQU_splash/04_sentence.mp3,A squid in a square.
+L4U08_C_rice/stretch,sound,audio/level_4/unit_08/L4U08_C_rice/03_stretch.mp3,ri | ce
+L4U08_C_rice/sentence,sound,audio/level_4/unit_08/L4U08_C_rice/04_sentence.mp3,Ice cream in the city.
+L4U08_G_giraffe/stretch,sound,audio/level_4/unit_08/L4U08_G_giraffe/03_stretch.mp3,gi | raffe
+L4U08_G_giraffe/sentence,sound,audio/level_4/unit_08/L4U08_G_giraffe/04_sentence.mp3,A giant giraffe in a cage.
+L4U08_S_rose/stretch,sound,audio/level_4/unit_08/L4U08_S_rose/03_stretch.mp3,ro | se
+L4U08_S_rose/sentence,sound,audio/level_4/unit_08/L4U08_S_rose/04_sentence.mp3,Cheese and jeans.
+L5U01_AR_car/stretch,sound,audio/level_5/unit_01/L5U01_AR_car/03_stretch.mp3,file:audio/onsets/k.mp3 | ahr
+L5U01_AR_car/sentence,sound,audio/level_5/unit_01/L5U01_AR_car/04_sentence.mp3,A car at the park.
+L5U01_IR-UR_bird/stretch,sound,audio/level_5/unit_01/L5U01_IR-UR_bird/03_stretch.mp3,file:audio/onsets/b.mp3 | er | file:audio/onsets/d.mp3
+L5U01_IR-UR_bird/sentence,sound,audio/level_5/unit_01/L5U01_IR-UR_bird/04_sentence.mp3,A girl and a nurse.
+L5U01_ER-OR_teacher/stretch,sound,audio/level_5/unit_01/L5U01_ER-OR_teacher/03_stretch.mp3,file:audio/onsets/t.mp3 | file:audio/rimes/ee.mp3 | cher
+L5U01_ER-OR_teacher/sentence,sound,audio/level_5/unit_01/L5U01_ER-OR_teacher/04_sentence.mp3,A teacher and a doctor.
+L5U02_OU-OW_mouse/stretch,sound,audio/level_5/unit_02/L5U02_OU-OW_mouse/03_stretch.mp3,file:audio/onsets/m.mp3 | file:audio/rimes/ow.mp3 | file:audio/onsets/s.mp3
+L5U02_OU-OW_mouse/sentence,sound,audio/level_5/unit_02/L5U02_OU-OW_mouse/04_sentence.mp3,A brown mouse in the house.
+L5U02_OI-OY_coin/stretch,sound,audio/level_5/unit_02/L5U02_OI-OY_coin/03_stretch.mp3,file:audio/onsets/k.mp3 | oy | file:audio/onsets/n.mp3
+L5U02_OI-OY_coin/sentence,sound,audio/level_5/unit_02/L5U02_OI-OY_coin/04_sentence.mp3,A boy with a coin.
+L5U02_OO-U_book/stretch,sound,audio/level_5/unit_02/L5U02_OO-U_book/03_stretch.mp3,file:audio/onsets/b.mp3 | uh | file:audio/onsets/k.mp3
+L5U02_OO-U_book/sentence,sound,audio/level_5/unit_02/L5U02_OO-U_book/04_sentence.mp3,Pull the book.
+L5U03_AU-AW_sauce/stretch,sound,audio/level_5/unit_03/L5U03_AU-AW_sauce/03_stretch.mp3,file:audio/onsets/s.mp3 | aw | file:audio/onsets/s.mp3
+L5U03_AU-AW_sauce/sentence,sound,audio/level_5/unit_03/L5U03_AU-AW_sauce/04_sentence.mp3,Draw a prawn.
+L5U03_ALL-WA_ball/stretch,sound,audio/level_5/unit_03/L5U03_ALL-WA_ball/03_stretch.mp3,file:audio/onsets/b.mp3 | awl
+L5U03_ALL-WA_ball/sentence,sound,audio/level_5/unit_03/L5U03_ALL-WA_ball/04_sentence.mp3,Walk by the water.
+L5U03_OR-OAR_horse/stretch,sound,audio/level_5/unit_03/L5U03_OR-OAR_horse/03_stretch.mp3,file:audio/onsets/h.mp3 | or | file:audio/onsets/s.mp3
+L5U03_OR-OAR_horse/sentence,sound,audio/level_5/unit_03/L5U03_OR-OAR_horse/04_sentence.mp3,A horse with a fork.
+L5U04_ARE-AIR_square/stretch,sound,audio/level_5/unit_04/L5U04_ARE-AIR_square/03_stretch.mp3,file:audio/rimes/squ.mp3 | air
+L5U04_ARE-AIR_square/sentence,sound,audio/level_5/unit_04/L5U04_ARE-AIR_square/04_sentence.mp3,Share the chair.
+L5U04_EA-EAR_bread/stretch,sound,audio/level_5/unit_04/L5U04_EA-EAR_bread/03_stretch.mp3,file:audio/onsets/b.mp3 | air
+L5U04_EA-EAR_bread/sentence,sound,audio/level_5/unit_04/L5U04_EA-EAR_bread/04_sentence.mp3,A bear with a pear.
+L5U04_EAR-EER_ear/stretch,sound,audio/level_5/unit_04/L5U04_EAR-EER_ear/03_stretch.mp3,eer
+L5U04_EAR-EER_ear/sentence,sound,audio/level_5/unit_04/L5U04_EAR-EER_ear/04_sentence.mp3,A clear cheer for the deer.
+L5U05_A-1_acorn/stretch,sound,audio/level_5/unit_05/L5U05_A-1_acorn/03_stretch.mp3,file:audio/rimes/ay.mp3 | corn
+L5U05_A-1_acorn/sentence,sound,audio/level_5/unit_05/L5U05_A-1_acorn/04_sentence.mp3,A lady and a baby.
+L5U05_E-I-1_he/stretch,sound,audio/level_5/unit_05/L5U05_E-I-1_he/03_stretch.mp3,hee
+L5U05_E-I-1_he/sentence,sound,audio/level_5/unit_05/L5U05_E-I-1_he/04_sentence.mp3,He and she are kind.
+L5U05_O-U-1_cold/stretch,sound,audio/level_5/unit_05/L5U05_O-U-1_cold/03_stretch.mp3,koh | ld
+L5U05_O-U-1_cold/sentence,sound,audio/level_5/unit_05/L5U05_O-U-1_cold/04_sentence.mp3,Music in the hotel.
+L5U06_A-2_panda/stretch,sound,audio/level_5/unit_06/L5U06_A-2_panda/03_stretch.mp3,pan | duh
+L5U06_A-2_panda/sentence,sound,audio/level_5/unit_06/L5U06_A-2_panda/04_sentence.mp3,A panda with an umbrella.
+L5U06_E-I-O-U-2_chicken/stretch,sound,audio/level_5/unit_06/L5U06_E-I-O-U-2_chicken/03_stretch.mp3,chik | file:audio/rimes/en.mp3
+L5U06_E-I-O-U-2_chicken/sentence,sound,audio/level_5/unit_06/L5U06_E-I-O-U-2_chicken/04_sentence.mp3,A lemon surprise.
+L5U06_O-2_monkey/stretch,sound,audio/level_5/unit_06/L5U06_O-2_monkey/03_stretch.mp3,mun | key
+L5U06_O-2_monkey/sentence,sound,audio/level_5/unit_06/L5U06_O-2_monkey/04_sentence.mp3,My son loves honey.
+L5U07_KN-WR_knife/stretch,sound,audio/level_5/unit_07/L5U07_KN-WR_knife/03_stretch.mp3,file:audio/onsets/n.mp3 | eye | file:audio/onsets/f.mp3
+L5U07_KN-WR_knife/sentence,sound,audio/level_5/unit_07/L5U07_KN-WR_knife/04_sentence.mp3,Write with care.
+L5U07_MB-VE_lamb/stretch,sound,audio/level_5/unit_07/L5U07_MB-VE_lamb/03_stretch.mp3,file:audio/onsets/l.mp3 | file:audio/phonemes/a.mp3 | file:audio/onsets/m.mp3
+L5U07_MB-VE_lamb/sentence,sound,audio/level_5/unit_07/L5U07_MB-VE_lamb/04_sentence.mp3,A lamb and a glove.
+L5U07_RH-ST_rhino/stretch,sound,audio/level_5/unit_07/L5U07_RH-ST_rhino/03_stretch.mp3,ry | no
+L5U07_RH-ST_rhino/sentence,sound,audio/level_5/unit_07/L5U07_RH-ST_rhino/04_sentence.mp3,A whistle at the castle.
+L5U08_TURE-SURE_picture/stretch,sound,audio/level_5/unit_08/L5U08_TURE-SURE_picture/03_stretch.mp3,pik | cher
+L5U08_TURE-SURE_picture/sentence,sound,audio/level_5/unit_08/L5U08_TURE-SURE_picture/04_sentence.mp3,A picture of nature.
+L5U08_TION-SION_station/stretch,sound,audio/level_5/unit_08/L5U08_TION-SION_station/03_stretch.mp3,stay | shun
+L5U08_TION-SION_station/sentence,sound,audio/level_5/unit_08/L5U08_TION-SION_station/04_sentence.mp3,A television at the station.
+L5U08_OUS-FUL_famous/stretch,sound,audio/level_5/unit_08/L5U08_OUS-FUL_famous/03_stretch.mp3,fay | mus
+L5U08_OUS-FUL_famous/sentence,sound,audio/level_5/unit_08/L5U08_OUS-FUL_famous/04_sentence.mp3,A famous and helpful person.
+letter/A/is_for,letters,audio/letters/is_for_a.mp3,A is for
+letter/A/story,letters,audio/letters/story_a.mp3,The A story
+letter/B/is_for,letters,audio/letters/is_for_b.mp3,B is for
+letter/B/story,letters,audio/letters/story_b.mp3,The B story
+letter/C/is_for,letters,audio/letters/is_for_c.mp3,C is for
+letter/C/story,letters,audio/letters/story_c.mp3,The C story
+letter/D/is_for,letters,audio/letters/is_for_d.mp3,D is for
+letter/D/story,letters,audio/letters/story_d.mp3,The D story
+letter/E/is_for,letters,audio/letters/is_for_e.mp3,E is for
+letter/E/story,letters,audio/letters/story_e.mp3,The E story
+letter/F/is_for,letters,audio/letters/is_for_f.mp3,F is for
+letter/F/story,letters,audio/letters/story_f.mp3,The F story
+letter/G/is_for,letters,audio/letters/is_for_g.mp3,G is for
+letter/G/story,letters,audio/letters/story_g.mp3,The G story
+letter/H/is_for,letters,audio/letters/is_for_h.mp3,H is for
+letter/H/story,letters,audio/letters/story_h.mp3,The H story
+letter/I/is_for,letters,audio/letters/is_for_i.mp3,I is for
+letter/I/story,letters,audio/letters/story_i.mp3,The I story
+letter/J/is_for,letters,audio/letters/is_for_j.mp3,J is for
+letter/J/story,letters,audio/letters/story_j.mp3,The J story
+letter/K/is_for,letters,audio/letters/is_for_k.mp3,K is for
+letter/K/story,letters,audio/letters/story_k.mp3,The K story
+letter/L/is_for,letters,audio/letters/is_for_l.mp3,L is for
+letter/L/story,letters,audio/letters/story_l.mp3,The L story
+letter/M/is_for,letters,audio/letters/is_for_m.mp3,M is for
+letter/M/story,letters,audio/letters/story_m.mp3,The M story
+letter/N/is_for,letters,audio/letters/is_for_n.mp3,N is for
+letter/N/story,letters,audio/letters/story_n.mp3,The N story
+letter/O/is_for,letters,audio/letters/is_for_o.mp3,O is for
+letter/O/story,letters,audio/letters/story_o.mp3,The O story
+letter/P/is_for,letters,audio/letters/is_for_p.mp3,P is for
+letter/P/story,letters,audio/letters/story_p.mp3,The P story
+letter/Q/is_for,letters,audio/letters/is_for_q.mp3,Q is for
+letter/Q/story,letters,audio/letters/story_q.mp3,The Q story
+letter/R/is_for,letters,audio/letters/is_for_r.mp3,R is for
+letter/R/story,letters,audio/letters/story_r.mp3,The R story
+letter/S/is_for,letters,audio/letters/is_for_s.mp3,S is for
+letter/S/story,letters,audio/letters/story_s.mp3,The S story
+letter/T/is_for,letters,audio/letters/is_for_t.mp3,T is for
+letter/T/story,letters,audio/letters/story_t.mp3,The T story
+letter/U/is_for,letters,audio/letters/is_for_u.mp3,U is for
+letter/U/story,letters,audio/letters/story_u.mp3,The U story
+letter/V/is_for,letters,audio/letters/is_for_v.mp3,V is for
+letter/V/story,letters,audio/letters/story_v.mp3,The V story
+letter/W/is_for,letters,audio/letters/is_for_w.mp3,W is for
+letter/W/story,letters,audio/letters/story_w.mp3,The W story
+letter/X/is_for,letters,audio/letters/is_for_x.mp3,X is for
+letter/X/story,letters,audio/letters/story_x.mp3,The X story
+letter/Y/is_for,letters,audio/letters/is_for_y.mp3,Y is for
+letter/Y/story,letters,audio/letters/story_y.mp3,The Y story
+letter/Z/is_for,letters,audio/letters/is_for_z.mp3,Z is for
+letter/Z/story,letters,audio/letters/story_z.mp3,The Z story

@@ -18,7 +18,7 @@ import { Pressy } from '@/components/Pressy';
 import { WordPicture } from '@/components/WordPicture';
 import { play, playSfx, praise, stopVoice } from '@/services/audio';
 import { reportCorrect, reportWrong } from '@/services/activity';
-import { sfx } from '@/assets';
+import { sfx, wordAudio } from '@/assets';
 import { sample, shuffle } from '@/hooks/shuffle';
 import { colors, levelColors, levelDark, radius, shadow, space } from '@/theme';
 import type { Word } from '@/data/types';
@@ -112,7 +112,7 @@ export function MemoryMatch({ level, words, onFinish }: GameProps) {
         setMood('party');
       } else {
         playSfx(sfx.correct);
-        play(undefined, a.word); // say the word we just matched
+        play(wordAudio(a.word), a.word); // say the word we just matched
         setMood('happy');
         later(() => setMood('idle'), 900);
       }

@@ -17,7 +17,8 @@ import { AppText } from '@/components/AppText';
 import { Pressy } from '@/components/Pressy';
 import { WordPicture } from '@/components/WordPicture';
 import { sample, shuffle } from '@/hooks/shuffle';
-import { speak } from '@/services/audio';
+import { play } from '@/services/audio';
+import { wordAudio } from '@/assets';
 import { colors, radius, shadow, space, unitColors, unitDark } from '@/theme';
 import { useRounds } from './useRounds';
 import type { GameProps } from './types';
@@ -81,7 +82,7 @@ export function PickWord({ words, onFinish }: GameProps) {
     }
   };
 
-  const hear = () => speak(item.word, { rate: 0.7 });
+  const hear = () => play(wordAudio(item.word), item.word);
 
   // Picture: floats gently, hops when the answer is right.
   const float = useSharedValue(0);

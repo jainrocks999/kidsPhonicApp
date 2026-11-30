@@ -90,7 +90,10 @@
         "expo-channel-name": "production"
       },
       "assetPatternsToBeBundled": [
-        "assets/**/*.png"
+        "assets/**/*.png",
+        "rn_assets/audio/letters/*.mp3",
+        "rn_assets/audio/**/03_stretch.mp3",
+        "rn_assets/audio/**/04_sentence.mp3"
       ]
     },
     "owner": "forebearpros"

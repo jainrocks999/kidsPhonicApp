@@ -15,7 +15,7 @@ import { AppText } from '@/components/AppText';
 import { IconButton } from '@/components/IconButton';
 import { Pressy } from '@/components/Pressy';
 import { WordPicture } from '@/components/WordPicture';
-import { sfx } from '@/assets';
+import { sfx, wordAudio } from '@/assets';
 import { reportCorrect, reportWrong } from '@/services/activity';
 import { play, playSfx, stopVoice, tryAgain } from '@/services/audio';
 import type { Word } from '@/data/types';
@@ -105,7 +105,7 @@ function SpellRound({
   );
 
   useEffect(() => {
-    play(undefined, item.word);
+    play(wordAudio(item.word), item.word);
   }, [item]);
 
   const tap = (tile: TileData) => {
@@ -159,7 +159,7 @@ function SpellRound({
         style={[styles.picture, done && { borderColor: colors.green }]}
       >
         <WordPicture word={item} size={layout.w(140)} />
-        <IconButton icon="speaker" size={40} onPress={() => play(undefined, item.word)} />
+        <IconButton icon="speaker" size={40} onPress={() => play(wordAudio(item.word), item.word)} />
       </Animated.View>
 
       <View style={[styles.board, { width: W, height: TILE_Y + S }]}>
