@@ -2,101 +2,148 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import {
-  RecordingPresets,
-  requestRecordingPermissionsAsync,
-  setAudioModeAsync,
-  useAudioRecorder,
-  useAudioRecorderState,
-} from 'expo-audio';
+  ExpoSpeechRecognitionModule,
+  useSpeechRecognitionEvent,
+  type ExpoSpeechRecognitionErrorCode,
+} from 'expo-speech-recognition';
 import { AppText } from '@/components/AppText';
 import { Celebration } from '@/components/Celebration';
 import { Pressy } from '@/components/Pressy';
-import { play, praise, stopVoice, tryAgain } from '@/services/audio';
+import { initAudio, play, praise, stopVoice, tryAgain } from '@/services/audio';
 import { recordError } from '@/services/analytics';
 import { useT } from '@/i18n';
 import { colors, shadow } from '@/theme';
 import { useLayout } from '@/hooks/useLayout';
 
-const RECORD_MS = 2500;
-/** Peak level (dBFS) that counts as "the child said something". Room noise sits around -50. */
-const VOICE_DB = -32;
-const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true };
+const LISTEN_MS = 3000;
 
-/**
- * "Say the word": records ~2.5 s, plays it back, and shows success when a voice was detected.
- * (It checks that the child spoke, it does not grade pronunciation.)
- */
+const NOT_HEARD: ExpoSpeechRecognitionErrorCode[] = ['no-speech', 'speech-timeout'];
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+
+function matches(heard: string, word: string) {
+  const target = norm(word);
+  return norm(heard)
+    .split(/\s+/)
+    .some((w) => w === target || w === `${target}s` || `${w}s` === target);
+}
+
 export function VoiceRecorder({ word, onSuccess }: { word: string; onSuccess?: () => void }) {
   const layout = useLayout();
   const { f } = layout;
   const styles = makeStyles(layout);
   const t = useT();
-  const recorder = useAudioRecorder(OPTIONS);
-  const state = useAudioRecorderState(recorder, 80);
-  const peak = useRef(-160);
+  const [listening, setListening] = useState(false);
   const [result, setResult] = useState<'ok' | 'fail' | null>(null);
-  const recording = state.isRecording;
+
+  const heard = useRef<string[]>([]);
+  const audioUri = useRef<string | null>(null);
+  const error = useRef<ExpoSpeechRecognitionErrorCode | null>(null);
+  const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+
+  const clearTimer = () => {
+    if (stopTimer.current != null) clearTimeout(stopTimer.current);
+    stopTimer.current = null;
+  };
 
   useEffect(() => {
-    if (recording && state.metering != null) peak.current = Math.max(peak.current, state.metering);
-  }, [recording, state.metering]);
-
-  const pulse = useAnimatedStyle(() => ({
-    transform: [{ scale: withSpring(recording ? 1.15 : 1) }],
-  }));
-
-  // BUG #2 fix: store timeout ID in a ref so we can clear it on unmount.
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
+    mounted.current = true;
     return () => {
-      if (timeoutRef.current != null) clearTimeout(timeoutRef.current);
+      mounted.current = false;
+      clearTimer();
+      ExpoSpeechRecognitionModule.abort();
     };
   }, []);
 
+  useSpeechRecognitionEvent('start', () => {
+    setListening(true);
+    clearTimer();
+    stopTimer.current = setTimeout(() => ExpoSpeechRecognitionModule.stop(), LISTEN_MS);
+  });
+
+  useSpeechRecognitionEvent('result', (e) => {
+    if (e.isFinal) heard.current = e.results.map((r) => { console.log(r.transcript); return r.transcript });
+  });
+
+  useSpeechRecognitionEvent('audioend', (e) => {
+    audioUri.current = e.uri ?? null;
+  });
+
+  useSpeechRecognitionEvent('error', (e) => {
+    error.current = e.error;
+    if (e.error !== 'aborted' && !NOT_HEARD.includes(e.error)) {
+      recordError(new Error(`${e.error}: ${e.message}`), 'speech recognition');
+    }
+  });
+
+  useSpeechRecognitionEvent('end', async () => {
+    clearTimer();
+    setListening(false);
+    const err = error.current;
+    if (!mounted.current || err === 'aborted') return;
+
+    if (err && !NOT_HEARD.includes(err)) {
+      Alert.alert(t('common_error'), t('vocabulary_mic_unavailable'));
+      return;
+    }
+
+    await initAudio().catch(() => { });
+    if (audioUri.current) await play({ uri: audioUri.current });
+    if (!mounted.current) return;
+
+    const ok = heard.current.some((h) => matches(h, word));
+    setResult(ok ? 'ok' : 'fail');
+    if (ok) praise();
+    else tryAgain();
+  });
+
   const start = async () => {
+    if (listening) return;
     try {
-      const perm = await requestRecordingPermissionsAsync();
+      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!perm.granted) {
         Alert.alert(t('common_denied'), t('vocabulary_mic_cd'));
         return;
       }
+      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+        Alert.alert(t('common_error'), t('vocabulary_mic_unavailable'));
+        return;
+      }
+
       stopVoice();
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await recorder.prepareToRecordAsync();
-      peak.current = -160;
-      // BUG #3 fix: await recorder.record() so recording has actually started
-      // before the timeout fires and calls recorder.stop().
-      await recorder.record();
-      timeoutRef.current = setTimeout(finish, RECORD_MS);
+      heard.current = [];
+      audioUri.current = null;
+      error.current = null;
+      ExpoSpeechRecognitionModule.start({
+        lang: 'en-US',
+        interimResults: false,
+        maxAlternatives: 5,
+        contextualStrings: [word],
+        iosTaskHint: 'confirmation',
+        androidIntentOptions: { EXTRA_LANGUAGE_MODEL: 'web_search' },
+        iosCategory: { category: 'playAndRecord', categoryOptions: ['defaultToSpeaker'], mode: 'default' },
+        recordingOptions: { persist: ExpoSpeechRecognitionModule.supportsRecording() },
+      });
     } catch (e) {
       recordError(e, 'voice record start');
     }
   };
 
-  const finish = async () => {
-    try {
-      await recorder.stop();
-    } finally {
-      // Leave recording mode so playback goes to the speaker, not the earpiece (iOS).
-      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-    }
-    const ok = peak.current > VOICE_DB;
-    if (recorder.uri) await play({ uri: recorder.uri });
-    setResult(ok ? 'ok' : 'fail');
-    if (ok) praise();
-    else tryAgain();
-  };
+  const pulse = useAnimatedStyle(() => ({
+    transform: [{ scale: withSpring(listening ? 1.15 : 1) }],
+  }));
 
   return (
     <>
-      <Pressy silent disabled={recording} onPress={start} accessibilityLabel={t('vocabulary_mic_cd')}>
-        <Animated.View style={[styles.mic, recording && { backgroundColor: colors.red }, pulse]}>
-          <AppText style={{ fontSize: f(30) }}>{recording ? '🔴' : '🎤'}</AppText>
+      <Pressy silent disabled={listening} onPress={start} accessibilityLabel={t('vocabulary_mic_cd')}>
+        <Animated.View style={[styles.mic, listening && { backgroundColor: colors.red }, pulse]}>
+          <AppText style={{ fontSize: f(30) }}>{listening ? '🔴' : '🎤'}</AppText>
         </Animated.View>
       </Pressy>
       <Celebration
         visible={result != null}
+        onClose={() => (stopVoice(), setResult(null))}
         silent={result === 'fail'}
         emoji={result === 'ok' ? '🌟' : '🙈'}
         title={result === 'ok' ? t('score_success_title') : t('score_fail_title')}
@@ -106,7 +153,10 @@ export function VoiceRecorder({ word, onSuccess }: { word: string; onSuccess?: (
             ? { label: t('score_success_primary'), onPress: () => (setResult(null), onSuccess?.()) }
             : { label: t('score_fail_primary'), onPress: () => (setResult(null), start()) }
         }
-        secondary={{ label: `🔊 ${word}`, onPress: () => recorder.uri && play({ uri: recorder.uri }) }}
+        secondary={{
+          label: `🔊 ${word}`,
+          onPress: () => (audioUri.current ? play({ uri: audioUri.current }) : play(undefined, word)),
+        }}
       />
     </>
   );

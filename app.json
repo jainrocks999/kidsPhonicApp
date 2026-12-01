@@ -50,6 +50,13 @@
           "enableBackgroundPlayback": false
         }
       ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Phonics Flashcards for Kids to record your child saying words so they can listen back.",
+          "speechRecognitionPermission": "Allow Phonics Flashcards for Kids to check whether your child said the word correctly."
+        }
+      ],
       "expo-font",
       "expo-image",
       [
@@ -61,6 +68,15 @@
           "android": {
             "image": "./assets/splash-icon-android.png"
           }
+        }
+      ],
+      [
+        "expo-dev-client",
+        {
+          "launchMode": "most-recent",
+          "toolsButton": true,
+          "skipOnboarding": false,
+          "showMenuAtLaunch": true
         }
       ],
       "expo-localization",

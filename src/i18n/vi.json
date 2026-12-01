@@ -233,6 +233,7 @@
  "update_ready_title": "Đã có bản mới",
  "vocabulary_listen_cd": "Nghe",
  "vocabulary_mic_cd": "Ghi âm giọng nói",
+ "vocabulary_mic_unavailable": "Thiết bị này hiện chưa thể kiểm tra giọng nói. Vui lòng thử lại sau.",
  "vocabulary_next_cd": "Từ tiếp theo",
  "vocabulary_previous_cd": "Từ trước",
  "vocabulary_title": "Từ vựng"

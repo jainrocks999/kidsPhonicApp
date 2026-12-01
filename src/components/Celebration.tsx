@@ -18,6 +18,7 @@ import { colors, fonts, radius, shadow, space, unitColors } from '@/theme';
 import { playSfx } from '@/services/audio';
 import { sfx } from '@/assets';
 import { useLayout } from '@/hooks/useLayout';
+import { useT } from '@/i18n';
 
 const CONFETTI_COUNT = 26;
 const RAYS = 14;
@@ -32,6 +33,7 @@ export function Celebration({
   emoji = '🎉',
   silent,
   accent = colors.primary,
+  onClose,
 }: {
   emoji?: string;
   silent?: boolean;
@@ -43,14 +45,22 @@ export function Celebration({
   secondary?: { label: string; onPress: () => void };
   /** colour of the title ribbon */
   accent?: string;
+  /** Shows a big ✕ on the card and lets Android back close it. No tap-outside close: kids tap everywhere. */
+  onClose?: () => void;
 }) {
   const styles = makeStyles(useLayout());
+  const t = useT();
   useEffect(() => {
     if (visible && !silent) playSfx(sfx.complete);
   }, [visible, silent]);
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onClose ?? (() => {})}>
       <View style={styles.overlay}>
         {/* a "not quite" result (silent) gets no party */}
         {!silent && <Sunburst />}
@@ -102,6 +112,20 @@ export function Celebration({
               </Pressy>
             )}
           </Animated.View>
+
+          {/* rendered last so it sits above the badge/actions; appears with the buttons to avoid stray taps */}
+          {onClose && (
+            <Animated.View entering={FadeIn.delay(550)} style={styles.closeWrap}>
+              <Pressy
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel={t('common_close')}
+                hitSlop={12}
+                style={styles.close}>
+                <AppText style={styles.closeText}>✕</AppText>
+              </Pressy>
+            </Animated.View>
+          )}
         </Animated.View>
       </View>
     </Modal>
@@ -320,4 +344,19 @@ const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.cre
     borderBottomWidth: 6,
   },
   secondaryText: { fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24), color: colors.text },
+  closeWrap: { position: 'absolute', top: w(-18), right: w(-18) },
+  close: {
+    width: w(56),
+    height: w(56),
+    borderRadius: w(28),
+    backgroundColor: colors.red,
+    borderWidth: 4,
+    borderColor: '#fff',
+    borderBottomWidth: 7,
+    borderBottomColor: '#D9405C',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
+  },
+  closeText: { fontFamily: fonts.bold, fontSize: f(26), lineHeight: f(30), color: '#fff' },
 });

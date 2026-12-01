@@ -1280,6 +1280,26 @@
   "license": "MIT"
  },
  {
+  "name": "expo-dev-client",
+  "version": "58.0.22",
+  "license": "MIT"
+ },
+ {
+  "name": "expo-dev-launcher",
+  "version": "58.1.0",
+  "license": "MIT"
+ },
+ {
+  "name": "expo-dev-menu",
+  "version": "58.0.13",
+  "license": "MIT"
+ },
+ {
+  "name": "expo-dev-menu-interface",
+  "version": "58.0.2",
+  "license": "MIT"
+ },
+ {
   "name": "expo-eas-client",
   "version": "58.0.2",
   "license": "MIT"
@@ -1387,6 +1407,11 @@
  {
   "name": "expo-speech",
   "version": "58.0.3",
+  "license": "MIT"
+ },
+ {
+  "name": "expo-speech-recognition",
+  "version": "58.1.0",
   "license": "MIT"
  },
  {
