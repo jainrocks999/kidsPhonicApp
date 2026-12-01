@@ -64,6 +64,8 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
     setPart('idle');
     setWord(-1);
     onReady();
+    // then the teacher's "Listen to Sound" narration follows on its own
+    if (narration) await teacher();
   };
 
   const teacher = async () => {
@@ -77,7 +79,13 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
 
   useEffect(() => {
     const id = setTimeout(readAlong, 350);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      // leaving the step: cancel the running sequence so the narration can't start on the next screen
+      // (runId is a plain counter, not a DOM ref: bumping its latest value is exactly what we want)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      runId.current++;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id]);
 
@@ -103,9 +111,18 @@ export function SoundIntro({ lessonRef, onReady }: StepProps) {
           </Bouncy>
         </View>
         <KaraokeLine chunks={sounds} active={chip} accent={accent} size={f(32)} isKey={() => true} />
-        <Pressy onPress={teacher} style={[styles.listen, { backgroundColor: accent }]}>
-          <AppText style={styles.listenText}>🔊 {t('sound_intro_listen')}</AppText>
-        </Pressy>
+        {/* while the narration plays the button lights up (accent ring + bounce) so the child sees what's speaking */}
+        <Bouncy active={part === 'teacher'} beatKey={burst} strength={0.25}>
+          <Pressy
+            onPress={teacher}
+            style={[
+              styles.listen,
+              { backgroundColor: accent },
+              part === 'teacher' && { borderColor: '#fff', ...styles.listenOn },
+            ]}>
+            <AppText style={styles.listenText}>{part === 'teacher' ? '🔊🎶' : '🔊'} {t('sound_intro_listen')}</AppText>
+          </Pressy>
+        </Bouncy>
       </Pressy>
 
       <View style={styles.example}>
@@ -136,7 +153,8 @@ const makeStyles = ({ f, h, w }: ReturnType<typeof useLayout>) => StyleSheet.cre
     ...shadow,
   },
   letterBox: { height: w(160), alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  listen: { borderRadius: radius.pill, paddingHorizontal: w(18), paddingVertical: h(8) },
+  listen: { borderRadius: radius.pill, paddingHorizontal: w(18), paddingVertical: h(8), borderWidth: 3, borderColor: 'transparent' },
+  listenOn: { ...shadow, transform: [{ scale: 1.08 }] },
   listenText: { color: '#fff', fontFamily: fonts.bold, fontSize: f(18), lineHeight: f(24) },
   example: {
     alignItems: 'center',
